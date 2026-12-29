@@ -32,12 +32,19 @@ It turns an old Surface Pro 3 into an always-on wall display: a family calendar 
 
 ## Printing
 
-Designed for glass fiber nylon (PA6-GF) on a Bambu Lab H2D. The frame needs a bed of at least 313 mm on its long side, plus the brim.
+The files in `print/` are Bambu Studio projects for the H2D with a 0.4 mm nozzle and PA6-GF (glass fiber nylon). Each part is centered with its long side front to back, where either print head can reach all of it.
 
-- 0.2 mm layers, 5 walls, 100% infill, about 313 g for both parts
-- 5 mm brim, no supports: the locks slope 45 degrees, and only small bridges and holes are left (4 mm bridges at the air slots)
-- Wall plate: wall side down. Frame: front down.
-- On the H2D, use one nozzle, with the long side along the 325 mm direction
+| | Wall plate | Frame |
+|---|---|---|
+| File | `surface-pro-3-plate.3mf` | `surface-pro-3-surround.3mf` |
+| Face down | Wall side | Front |
+| Size on the bed | 211.5 x 297.5 mm | 213.3 x 312.8 mm |
+| Sliced (estimate) | 169 g, 5.5 h | 90 g, 3.7 h |
+
+- 0.2 mm layers, 5 walls, 100% infill
+- 3 mm brim: the most that fits front to back on the H2D's 320 mm deep bed
+- No supports: the locks slope 45 degrees, and only small bridges and holes are left (4 mm bridges at the air slots)
+- On another printer, the frame needs a bed of at least 313 mm on its long side, plus the brim
 
 ## Hardware
 
