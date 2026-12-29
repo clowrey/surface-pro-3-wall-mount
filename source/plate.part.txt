@@ -12,26 +12,37 @@ part "Wall plate" {
 
   // why: the side hooks reach forward beside the tablet, so the plate itself can be this thin.
   param thick = 4.5 mm in 4..6 mm "Thickness"
-  param chin_room = 10.6 mm in 10.6..16 mm "Room for the plug under the tablet"
+  // why: 1.3 mm less left the blocks too thin above the tips of the lock screws.
+  param chin_room = 12.5 mm in 12.5..16 mm "Room under the tablet"
   param screw_d = 4.5 mm in 4..5.5 mm "Wall screw holes"
   param floor_t = 4 mm "Lower wall of the surround"
 
   // The surround goes on this much too high, and then slides down behind the hooks.
-  let travel = 3.5 mm
+  let travel = 2.6 mm
+
+  // The three lock screws, from below: the head in its recess, a rim, the brass insert, then the tip in a pocket of
+  // this plate. The screw turns only in the insert, so its tip pushes this plate up and the surround down, into its lock.
+  // why: the rim stays clear of the head. If they met, the screw would pull the surround up, off its hooks.
+  param recess = 1.5 mm in 1.5..2.5 mm "Lock screw heads, below the surface"
+  let screw_l = 12 mm
+  let rim_low = recess + 1.7 mm + 0.75 mm
+  let insert_low = rim_low + 0.65 mm
+  let pad_top = insert_low + 4.2 mm
+  let tip_z = recess + screw_l
+  // why: the plug fits either way round, and then reaches to 10 mm from the middle.
+  let middle_x = 3 mm
 
   // The tablet's lower edge, and its back.
   let tablet_z = floor_t + chin_room
   let tablet_y = -(thick + 0.4 mm)
-  let top_z = tablet_z + tablet.height + 0.4 mm
+  let top_z = tablet_z + tablet.height + 0.5 mm
   // why: the edge reaches past the tablet, close to the surround's wall, so that the hooks stick out less.
   let half_w = tablet.width / 2 + 0.45 mm
   let hook_x = tablet.width / 2 - 1.3 mm
   let band = 14 mm
 
   let block_x = tablet.width / 2 - 9.4 mm
-  // The lower wall is this much thicker where the lock screws go through it.
-  let pad_t = 1 mm
-  let block_low = floor_t + pad_t + travel + 0.3 mm
+  let block_low = pad_top + travel + 0.2 mm
 
   // A flat frame with a middle column for a stud, and braces to the corners. The open windows
   // leave air behind it.
@@ -47,39 +58,41 @@ part "Wall plate" {
     // why: the tablet stands in front of the plate, and its weight bends the plate most just above the blocks.
     low_band = rect(2 * half_w - 4 mm, 38 mm, center: [0, tablet_z + 21 mm])
     foot = rect(24 mm, 14 mm, center: [half_w - 12 mm, block_low + 7 mm])
-    middle_foot = rect(21 mm, 14 mm, center: [0, block_low + 7 mm])
+    middle_foot = rect(19 mm, 14 mm, center: [middle_x, block_low + 7 mm])
     ring = round(outside - windows + low_band + column + bar + brace + mirror(brace, across: y) + high_brace + mirror(high_brace, across: y) + foot + mirror(foot, across: y) + middle_foot, 3.4 mm)
   }
   plate = extrude(plan, thick)
 
-  // Three blocks under the tablet. It stands on them, and the surround is screwed up into them.
+  // Three blocks under the tablet. It stands on them, and the lock screws push up against them.
   // why: the weight goes straight into this plate, so the surround only has to keep the tablet from coming forward.
   let block_front = tablet_y - tablet.thick + 0.5 mm
   sketch block_side on yz(-half_w) {
-    side = polygon([[-1.5 mm, block_low], [block_front, block_low], [block_front, tablet_z], [-thick, tablet_z], [-thick, tablet_z + 14 mm], [-1.5 mm, tablet_z + 14 mm]])
+    side = polygon([[0, block_low], [block_front, block_low], [block_front, tablet_z], [-thick, tablet_z], [-thick, tablet_z + 14 mm], [0, tablet_z + 14 mm]])
   }
-  block = extrude(block_side, 24 mm)
+  // why: the blocks are narrower than the feet behind them. Flush, they left a notch at the wall where a push cracks it.
+  block = extrude(block_side, 21 mm)
   other_block = mirror(block, across: yz)
-  sketch middle_side on yz {
-    side = polygon([[-1.5 mm, block_low], [block_front, block_low], [block_front, tablet_z], [-thick, tablet_z], [-thick, tablet_z + 14 mm], [-1.5 mm, tablet_z + 14 mm]])
+  sketch middle_side on yz(middle_x) {
+    side = polygon([[0, block_low], [block_front, block_low], [block_front, tablet_z], [-thick, tablet_z], [-thick, tablet_z + 14 mm], [0, tablet_z + 14 mm]])
   }
-  middle_block = extrude(middle_side, 21 mm, both: true)
+  middle_block = extrude(middle_side, 16 mm, both: true)
   // The tablet's own edge slopes away here, so there is room for a round inside corner.
   block_feet = fillet(edges(block + other_block + middle_block, plate.front, concave), 3.2 mm)
 
   // A bevel in front lets the surround pass underneath while it is still too high.
-  sketch bevel_side on yz { bevel = polygon([[block_front - 1 mm, block_low - 1 mm], [block_front + 3.6 mm, block_low - 1 mm], [block_front - 1 mm, block_low + 3.6 mm]]) }
+  sketch bevel_side on yz { bevel = polygon([[block_front - 1 mm, block_low - 1 mm], [block_front + 2.2 mm, block_low - 1 mm], [block_front - 1 mm, block_low + 2.2 mm]]) }
   front_bevels = cut(bevel_side)
 
-  // Pilot holes for M3 screws that cut their own thread.
-  // why: the screws go straight into the print, with no inserts.
-  let lock_points = [[-block_x, -7 mm, 0], [0, -7 mm, 0], [block_x, -7 mm, 0]]
-  pilots = hole(block.bottom, at: lock_points, d: 2.8 mm, depth: 4.4 mm)
+  // Smooth pockets for the tips of the lock screws.
+  // why: the tips push against the floors, and the walls keep the lower edge from being pulled toward the room.
+  let lock_points = [[-block_x, -7 mm, 0], [middle_x, -7 mm, 0], [block_x, -7 mm, 0]]
+  pilots = hole(block.bottom, at: lock_points, d: 3.5 mm, depth: tip_z - block_low)
 
   // The upper edge is undercut, so that the surround hooks over it.
-  let hook_y = thick - 1.2 mm
+  // why: this slope and those of the side hooks lean 45 degrees, so they print without support.
+  let hook_y = thick - 1 mm
   sketch hook_side on yz {
-    undercut = polygon([[1 mm, top_z + 1 mm], [-hook_y, top_z + 1 mm], [-hook_y, top_z], [0, top_z - 1.5 * hook_y], [1 mm, top_z - 1.5 * hook_y - 1.5 mm]])
+    undercut = polygon([[1 mm, top_z + 1 mm], [-hook_y, top_z + 1 mm], [-hook_y, top_z], [0, top_z - hook_y], [1 mm, top_z - hook_y - 1 mm]])
   }
   undercut = cut(hook_side)
 
@@ -88,7 +101,7 @@ part "Wall plate" {
   let hook_zs = row(from: [0, 48 mm], to: [0, 251 mm], count: 8)
   // why: the hooks start beside the tablet's sloped edge, so they can be deeper than the plate is thick.
   sketch side_hook_view on yz(hook_x) {
-    one = polygon([[0, -7 mm], [-7.25 mm, -7 mm], [-7.25 mm, 4.3 mm], [-5.55 mm, 4.3 mm], [-3.9 mm, 1 mm], [0, 1 mm]])
+    one = polygon([[0, -7 mm], [-7.25 mm, -7 mm], [-7.25 mm, 4.3 mm], [-6 mm, 4.3 mm], [-2.7 mm, 1 mm], [0, 1 mm]])
     hooks = repeat(one, at: hook_zs)
   }
   side_hooks = extrude(side_hook_view, 6.4 mm)
@@ -103,7 +116,7 @@ part "Wall plate" {
 
   // The wire comes out of the wall here, beside the plug. The arc also marks where to drill.
   param wire_x = -67 mm in -68..-66 mm "Wire hole from the middle"
-  let wire_z = 11 mm
+  let wire_z = 12 mm
   sketch wire_view on xz { opening = circle(r: 8 mm, center: [wire_x, wire_z]) }
   wire_opening = cut(wire_view)
 

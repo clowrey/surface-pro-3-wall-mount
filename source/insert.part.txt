@@ -1,0 +1,12 @@
+partdown 3
+// Brass M3 heat-set insert, 4 mm long. Its top lies on Z = 0. It is pressed in from above with a soldering iron.
+part "Brass insert" {
+  material "360 brass"
+  color "#c9a23f"
+  bought
+  designation "M3 x 4 x 5 mm heat-set insert"
+  // rough: a plain ring as wide as its hole. The real knurls are 5 mm across, and melt into the wall.
+  sketch ring_plan on xy { ring = circle(d: 4.5 mm) - circle(d: 2.5 mm) }
+  ring = extrude(ring_plan, 4 mm, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

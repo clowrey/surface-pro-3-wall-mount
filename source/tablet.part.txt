@@ -8,10 +8,12 @@ part "Surface Pro 3" {
   bought
   designation "Microsoft Surface Pro 3 (model 1631)"
 
-  // Maker's outside sizes, turned upright.
+  // Outside sizes, turned upright. The width and height are the maker's.
+  // why: measured 9.7 to 9.8 mm of thickness with a caliper, over a screen protector of at least 0.2 mm that
+  // comes off. The maker says 9.1 mm.
   param width = 201.3 mm "Width"
   param height = 292.1 mm "Height"
-  param thick = 9.1 mm "Thickness"
+  param thick = 9.6 mm "Thickness"
 
   // The corners are scaled from a photo to about 1 mm, and the slope of the two long edges too.
   // rough: the slope of the two short edges is taken to be the same.
@@ -26,29 +28,35 @@ part "Surface Pro 3" {
   color screen.floor "#2f5d7c"
 
   // Sockets in the lower edge, scaled from a photo to about 1 mm: charging on the left, then USB and the display socket.
-  param charge_x = -36.1 mm "Charging slot from the middle"
+  // rough: the plug measures from 48 to 90.5 mm from the left edge. That puts the slot 66 mm from it if the cord
+  // pointed right, and photos say 64.6 mm, so this is halfway.
+  param charge_x = -35.3 mm "Charging slot from the middle"
+  // rough: taken to be as far behind the glass as the buttons are.
+  let port_y = 4 mm - thick
   sketch socket_plan on xy(6 mm) {
-    charging = rect(20.2 mm, 1.6 mm, center: [charge_x, -5.3 mm])
-    usb = rect(13 mm, 5.4 mm, center: [37.7 mm, -5.2 mm])
-    display = rect(7.6 mm, 4.8 mm, center: [61.7 mm, -5.2 mm])
+    charging = rect(20.2 mm, 1.6 mm, center: [charge_x, port_y])
+    usb = rect(13 mm, 5.4 mm, center: [37.7 mm, port_y])
+    display = rect(7.6 mm, 4.8 mm, center: [61.7 mm, port_y])
     sockets = charging + usb + display
   }
   sockets = cut(socket_plan, depth: 8 mm)
 
-  // Everything below is scaled from photos, along the edges to about 1.5 mm. Seen from the front with the charging edge
-  // down, power is on the right and volume and headset are on top.
-  // rough: how far the buttons, the jack and the vents lie behind the glass, and how far the buttons stand out, are guesses.
-  param power_down = 32 mm "Power button, below the top"
-  param volume_x = 49.6 mm "Volume buttons from the middle"
-  sketch power_view on yz(width / 2 - 6 mm) { button = rect(2.6 mm, 15 mm, center: [-6 mm, height - power_down], corner: 1.2 mm) }
+  // Seen from the front with the charging edge down, power is on the right, and volume and headset are on top.
+  // why: measured the buttons and the top speaker with a caliper.
+  // rough: the jack and the vents are scaled from photos, and how far the buttons stand out is a guess.
+  param button_depth = 4 mm "Buttons, behind the glass"
+  param power_down = 33 mm "Power button, below the top"
+  param volume_x = 48.7 mm "Volume buttons from the middle"
+  sketch power_view on yz(width / 2 - 6 mm) { button = rect(2.6 mm, 15 mm, center: [button_depth - thick, height - power_down], corner: 1.2 mm) }
   power_button = extrude(power_view, 5.4 mm)
-  sketch volume_view on xy(height - 6 mm) { rocker = rect(22 mm, 2.6 mm, center: [volume_x, -6 mm], corner: 1.2 mm) }
+  sketch volume_view on xy(height - 6 mm) { rocker = rect(22 mm, 2.6 mm, center: [volume_x, button_depth - thick], corner: 1.2 mm) }
   volume_button = extrude(volume_view, 5.4 mm)
   sketch jack_view on xy(height + 1 mm) { jack = circle(d: 3.5 mm, center: [91.7 mm, -6 mm]) }
   headset_jack = cut(jack_view, depth: 12 mm)
 
   // The two speakers: notches in the glass at its rim, near the right end of the top and bottom edges.
-  param speaker_x = 73.6 mm "Speakers from the middle"
+  // rough: only the top one was measured, and the bottom one is taken to match it.
+  param speaker_x = 72.7 mm "Speakers from the middle"
   sketch speaker_view on body.front {
     top_slot = rect(24 mm, 1 mm, center: [speaker_x, height - 1.5 mm])
     low_slot = rect(24 mm, 1 mm, center: [speaker_x, 1.5 mm])
@@ -76,6 +84,6 @@ part "Surface Pro 3" {
   sketch top_vent_view on xy(height + 1 mm) { holes = repeat(rect(5 mm, 1 mm, center: [0, -1.3 mm]), at: row(from: [16 mm, 0], to: [93 mm, 0], count: 12)) }
   top_vents = cut(top_vent_view, depth: 4.9 mm)
 
-  frame charging_slot = place(origin: [charge_x, -5.3 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame charging_slot = place(origin: [charge_x, port_y, 0], z: [0, 0, -1], x: [1, 0, 0])
   frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
 }

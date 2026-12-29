@@ -1,6 +1,6 @@
 partdown 3
 // The visible half: one piece round all four sides of the tablet. It slides down behind hooks on the wall plate, and
-// three M3 screws from underneath, threaded into both halves, lock it there. It uses the wall plate's axes and prints with its front down.
+// three M3 screws from underneath, turning in brass inserts, push it down and lock it there. It uses the wall plate's axes and prints with its front down.
 part "Surround" {
   use tablet = part("tablet.part")
   use plate = part("plate.part")
@@ -24,7 +24,7 @@ part "Surround" {
   let out_x = in_x + side_wall
   let in_top = plate.tablet_z + tablet.height + side_gap
   let out_top = in_top + wall
-  let back_y = -0.3 mm
+  let back_y = -0.15 mm
   let in_y = plate.tablet_y - tablet.thick - 0.4 mm
   let front_y = in_y - lip_t
   let open_low = plate.tablet_z + end_lip
@@ -40,9 +40,10 @@ part "Surround" {
   opening = cut(screen_view)
   soft_opening = chamfer(edges(body.end, opening.walls), 1 mm)
 
-  // The hook: it drops behind the undercut edge of the wall plate.
+  // The hook: it drops behind the undercut edge of the wall plate, and closes tight as the lock screws push it down.
+  // why: it slopes 45 degrees all the way to the wall, so it prints without support.
   sketch hook_side on yz {
-    hook = polygon([[back_y, in_top + 1 mm], [back_y, plate.top_z - 2.2 mm], [1.82 mm - plate.hook_y, plate.top_z - 2.2 mm], [0.35 mm - plate.hook_y, plate.top_z], [0.35 mm - plate.hook_y, in_top + 1 mm]])
+    hook = polygon([[back_y, in_top + 1 mm], [back_y, plate.top_z - 2 mm], [2.3 mm - plate.hook_y, plate.top_z - 2 mm], [-0.7 mm - plate.hook_y, plate.top_z + 1 mm], [-0.7 mm - plate.hook_y, in_top + 1 mm]])
   }
   hook = extrude(hook_side, 2 * in_x, both: true)
 
@@ -58,15 +59,19 @@ part "Surround" {
 
   // A low rib along the back of the lower wall, right of the middle screw.
   // why: with the front lip it turns the lower wall into a beam. On the left it would hit the plug as the surround goes on.
-  sketch rib_view on xy(plate.floor_t - 0.5 mm) {
-    rib = rect(63 mm, 2 mm, center: [44.5 mm, back_y - 1 mm])
+  // why: its front slopes 45 degrees, so it prints without support.
+  sketch rib_view on yz(13 mm) {
+    rib = polygon([[back_y, plate.floor_t - 0.5 mm], [back_y, plate.floor_t + 3 mm], [back_y - 2 mm, plate.floor_t + 3 mm], [back_y - 5 mm, plate.floor_t], [back_y - 5 mm, plate.floor_t - 0.5 mm]])
   }
-  rib = extrude(rib_view, 6.5 mm)
-  rib_foot = fillet(edges(rib, hollow, concave), 1 mm)
+  rib = extrude(rib_view, 63 mm)
 
-  // Thicker pads round the lock screws, for more thread.
-  sketch pad_view on xy(plate.floor_t - 0.5 mm) { pads = repeat(rect(20 mm, 13 mm, center: [0, back_y - 6.6 mm]), at: [[-plate.block_x, 0], [0, 0], [plate.block_x, 0]]) }
-  pads = extrude(pad_view, plate.pad_t + 0.5 mm)
+  // Thick pads for the brass inserts. They run to the front, which also stiffens the chin.
+  sketch pad_view on xy(plate.floor_t - 0.5 mm) {
+    side_pads = repeat(rect(20 mm, back_y - in_y + 0.1 mm, center: [0, (back_y + in_y) / 2 - 0.25 mm]), at: [[-plate.block_x, 0], [plate.block_x, 0]])
+    middle_pad = rect(16 mm, back_y - in_y + 0.1 mm, center: [plate.middle_x, (back_y + in_y) / 2 - 0.25 mm])
+    pads = side_pads + middle_pad
+  }
+  pads = extrude(pad_view, plate.pad_top - plate.floor_t + 0.5 mm)
 
   // The corner behind the lip is filled a little, where the tablet's rim leaves room.
   sketch lip_corner_view on xy(plate.tablet_z + 6 mm) { bevel = polygon([[in_x + 0.5 mm, in_y - 0.5 mm], [in_x + 0.5 mm, in_y + 1 mm], [in_x, in_y + 1 mm], [in_x - 0.7 mm, in_y], [in_x - 0.7 mm, in_y - 0.5 mm]]) }
@@ -80,28 +85,35 @@ part "Surround" {
   }
   side_air = cut(side_air_view)
 
-  // A finger at the top of each notch but the lowest slides down behind a hook of the wall plate.
-  // why: a pull toward the room pushes the surround upward, against the screw threads, and doesn't spread its thin walls.
+  // A finger at the top of each notch but the lowest slides down behind a hook of the wall plate. Its locking face is one
+  // flat 45 degree slope across the whole side wall, so it prints without support.
+  // why: a pull toward the room pushes the surround upward, against the lock screws, and doesn't spread its thin walls.
+  // why: the screws push the surround down by up to 0.45 mm, which first moves it back to the wall and then closes the
+  // gap to the hooks. It stops on the upper edge of the wall plate after 0.5 mm, before the screw heads reach their rims.
   sketch finger_view on yz(in_x) {
-    one = path([back_y, 9 mm], line([back_y, 2.4 mm]), line([-4.25 mm, 2.4 mm]), line([-5.6 mm, 5.1 mm]), line([-5.6 mm, 5.6 mm]), arc([-7.6 mm, 7.6 mm], center: [-7.6 mm, 5.6 mm], way: ccw), line([-7.6 mm, 9 mm]))
+    one = polygon([[back_y, 9 mm], [back_y, 2.4 mm], [-3.8 mm, 2.4 mm], [-9 mm, 7.6 mm], [-9 mm, 9 mm]])
     fingers = repeat(one, at: plate.hook_zs)
   }
   fingers = extrude(finger_view, side_wall)
   other_fingers = mirror(fingers, across: yz)
+  soft_fingers = fillet(edges(fingers + other_fingers, side_air, concave), 1.7 mm)
 
-  sketch low_air_view on xy(5 mm) {
-    air = repeat(rect(8 mm, 4 mm, center: [0, plate.tablet_y - 1.4 mm], corner: 1.9 mm), at: row(from: [18.2 mm, 0], to: [63.2 mm, 0], count: 4))
+  // The air slots have sloped corners toward the wall, so that only 4 mm of each has to print as a bridge.
+  let low_y = plate.tablet_y - 1.4 mm
+  sketch low_air_view on xy(12 mm) {
+    air = repeat(polygon([[-4 mm, low_y - 2 mm], [4 mm, low_y - 2 mm], [4 mm, low_y], [2 mm, low_y + 2 mm], [-2 mm, low_y + 2 mm], [-4 mm, low_y]]), at: row(from: [18.2 mm, 0], to: [63.2 mm, 0], count: 4))
   }
-  low_air = cut(low_air_view, depth: 8 mm)
+  low_air = cut(low_air_view, depth: 15 mm)
+  let top_y = plate.tablet_y - 3.2 mm
   sketch top_air_view on xy(out_top + 2 mm) {
-    air = repeat(rect(11 mm, 7 mm, center: [0, plate.tablet_y - 3.2 mm], corner: 2 mm), at: [[-73 mm, 0], [-58 mm, 0], [-43 mm, 0], [-28 mm, 0], [-13 mm, 0], [2 mm, 0], [17 mm, 0], [30 mm, 0], [72 mm, 0], [86 mm, 0]])
+    air = repeat(polygon([[-5.5 mm, top_y - 3.5 mm], [5.5 mm, top_y - 3.5 mm], [5.5 mm, top_y], [2 mm, top_y + 3.5 mm], [-2 mm, top_y + 3.5 mm], [-5.5 mm, top_y]]), at: [[-73 mm, 0], [-58 mm, 0], [-43 mm, 0], [-28 mm, 0], [-13 mm, 0], [2 mm, 0], [17 mm, 0], [30 mm, 0], [72 mm, 0], [86 mm, 0]])
   }
   top_air = cut(top_air_view, depth: 12 mm)
 
   // Holes for a paperclip: one over the power button, on the right, and one over each end of the volume rocker, on top.
-  // why: the buttons are rarely needed. The holes are long across the edge, since the buttons' depth is a guess.
+  // why: the buttons are rarely needed. The holes are long across the edge, so that they still meet the buttons if those sit a little deeper.
   let power_z = plate.tablet_z + tablet.height - tablet.power_down
-  let button_y = plate.tablet_y - 6 mm
+  let button_y = plate.tablet_y - tablet.thick + tablet.button_depth
   sketch power_pin_view on yz(out_x + 1 mm) { pin = slot(from: [button_y - 1.5 mm, power_z], to: [button_y + 1.5 mm, power_z], width: 2.2 mm) }
   power_pin = cut(power_pin_view, depth: side_wall + 3 mm)
   sketch volume_pin_view on xy(out_top + 1 mm) {
@@ -109,11 +121,12 @@ part "Surround" {
     pins = one + move(one, by: [14 mm, 0])
   }
   volume_pins = cut(volume_pin_view, depth: wall + 3 mm)
-  // Hollows behind those holes keep the walls off the buttons, which stand slightly proud.
-  sketch power_relief_view on xy(power_z + 12 mm) { room = rect(5 mm, 6.5 mm, center: [in_x - 1.3 mm, button_y]) }
+  // Hollows behind those holes keep the walls off the buttons, which stand slightly proud. They run out at 45 degrees
+  // toward the wall.
+  sketch power_relief_view on xy(power_z + 12 mm) { room = polygon([[in_x - 1 mm, button_y - 3.25 mm], [in_x + 1.2 mm, button_y - 3.25 mm], [in_x + 1.2 mm, button_y + 3.25 mm], [in_x - 1 mm, button_y + 5.45 mm]]) }
   power_relief = cut(power_relief_view, depth: 24 mm)
-  sketch volume_relief_view on xy(in_top + 1.2 mm) { room = rect(30 mm, 6.5 mm, center: [tablet.volume_x, button_y]) }
-  volume_relief = cut(volume_relief_view, depth: 4 mm)
+  sketch volume_relief_view on yz(tablet.volume_x) { room = polygon([[button_y - 3.25 mm, in_top - 1 mm], [button_y - 3.25 mm, in_top + 1.2 mm], [button_y + 3.25 mm, in_top + 1.2 mm], [button_y + 5.45 mm, in_top - 1 mm]]) }
+  volume_relief = cut(volume_relief_view, depth: 30 mm, both: true)
 
   // The front is open at both speakers, right to the glass's rim.
   // why: the speakers are notches in the very edge of the glass, so a lip of any width would cover them.
@@ -128,13 +141,19 @@ part "Surround" {
   sketch plug_front on xz(0.8 mm - in_y) { clear = rect(62 mm, 8 mm, center: [tablet.charge_x, plate.tablet_z - 4 mm], corner: 1.5 mm) }
   plug_clearance = cut(plug_front, depth: 4 mm)
 
-  // Countersunk pilot holes underneath for three M3 screws, with their heads level with the surface.
-  // why: the screws must cut a thread here as well as in the wall plate. In plain clearance holes the surround could
-  // slide up off its hooks.
-  // why: plain screws with no caps, since they only show from below.
-  screw_holes = hole(body.side(outside.bottom), at: plate.lock_points, d: 2.8 mm, countersink_d: 6.4 mm, depth: 6 mm)
+  // Bores from underneath for three M3 x 12 screws: a recess for the head, a cone and a rim, then a seat for a brass insert.
+  // why: brass inserts here, and screws with no caps, since they only show from below.
+  screw_holes = hole(body.side(outside.bottom), at: plate.lock_points, d: 3.4 mm, depth: 12 mm)
+  // why: the inserts go in from above, so the screws push them down onto the rims and not out of their holes.
+  let mx = plate.middle_x
+  sketch bore_view on xz(7 mm) {
+    half = polygon([[mx, -1 mm], [mx + 3.5 mm, -1 mm], [mx + 3.5 mm, plate.rim_low - 1.8 mm], [mx + 1.7 mm, plate.rim_low], [mx + 1.7 mm, plate.insert_low], [mx + 2.25 mm, plate.insert_low], [mx + 2.25 mm, plate.pad_top - 0.4 mm], [mx + 2.65 mm, plate.pad_top], [mx + 2.65 mm, plate.pad_top + 1 mm], [mx, plate.pad_top + 1 mm]])
+  }
+  bores = cut(bore_view, axis: y, at: mx)
+  more_bores = repeat(bores, at: [[mx, -7 mm, 0], [-plate.block_x, -7 mm, 0], [plate.block_x, -7 mm, 0]])
 
   frame print_bed = place(origin: [0, front_y, 100 mm], z: [0, -1, 0], x: [1, 0, 0])
   frame hook_axis = place(origin: [0, 0, plate.top_z], z: [0, 0, 1], x: [1, 0, 0])
   frame heads = axis(screw_holes, at: body.side(outside.bottom))
+  frame insert_seats = axis(screw_holes, at: pads.end)
 }
