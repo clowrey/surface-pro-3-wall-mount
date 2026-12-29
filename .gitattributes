@@ -1,3 +1,4 @@
 *.3mf binary
 *.png binary
 *.step -text
+*.jpg binary

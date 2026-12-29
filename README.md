@@ -6,9 +6,13 @@ A slim, 3D-printed wall mount for the Microsoft Surface Pro 3 (model 1631), in p
 
 Thickness, buttons, speakers and the plug's length were measured on one tablet with calipers. The vents and the plug's front-to-back thickness were scaled from photos. Measure yours before printing.
 
-| Assembled | Exploded |
+![The mount on a wall, with a family dashboard on the tablet](docs/on-the-wall.jpg)
+
+It turns an old Surface Pro 3 into an always-on wall display: a family calendar and chore board, a Home Assistant dashboard, a photo frame. (These are renders, and the dashboard shows made-up names and events.)
+
+| From the side | Exploded |
 |---|---|
-| ![Assembled mount](docs/assembled.png) | ![Exploded view: frame, tablet, wall plate and bottom screws](docs/exploded.png) |
+| ![Close-up of the slim frame and its hooks](docs/side.jpg) | ![Exploded view: frame, tablet, wall plate, inserts and screws](docs/exploded.jpg) |
 
 ## What it is
 
@@ -70,5 +74,9 @@ It should hold the 0.8 kg tablet, but it isn't meant to take a hard pull. The wa
 An old tablet battery can swell. Check that the screen isn't lifting before you mount it, and look again from time to time.
 
 ---
+
+## License
+
+[GPL-3.0](LICENSE). You can use, change, share and sell it, as long as you pass on the same license and the source.
 
 Not affiliated with Microsoft. Surface is a trademark of Microsoft.
