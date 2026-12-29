@@ -1,0 +1,13 @@
+partdown 3
+// M3 x 12 countersunk screw. Its head's flat top lies on Z = 0 and it points down.
+part "Lock screw" {
+  material "304 stainless"
+  color "#c9ccd0"
+  bought
+  designation "ISO 10642 M3 x 12"
+  sketch half on xz { side = polygon([[0, 0], [3 mm, 0], [1.5 mm, -1.5 mm], [1.5 mm, -12 mm], [0, -12 mm]]) }
+  screw = revolve(half, axis: y)
+  sketch drive_plan on screw.top { hex = ngon(6, across: 2 mm) }
+  drive = cut(drive_plan, depth: 1.2 mm)
+  frame head = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

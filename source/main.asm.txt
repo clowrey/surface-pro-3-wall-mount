@@ -1,0 +1,18 @@
+partdown 3
+// The wall is the plane Y = 0, Z is up, and the room is toward -Y.
+assembly "Surface Pro 3 wall mount" {
+  use plate = part("plate.part")
+  use tablet = part("tablet.part")
+  use plug = part("plug.part")
+  use surround = part("surround.part")
+  use screws = part("screw.part", copies: 9)
+  use locks = part("lock_screw.part", copies: 3)
+  joint stands = fixed(plate.seat, tablet.seat, same_way: true)
+  joint plugged = fixed(tablet.charging_slot, plug.seat, same_way: true)
+  joint screwed = fixed(plate.heads, screws.head, same_way: true)
+  // The surround goes on 3.5 mm too high and slides down behind the hooks.
+  joint drop = prismatic(plate.hook, surround.hook_axis, same_way: true, limit: 0..3.5 mm, at: 0 mm)
+  joint locked = fixed(surround.heads, locks.head, same_way: true)
+  fit threads = threaded(locks, plate)
+  fit lower_threads = threaded(locks, surround)
+}

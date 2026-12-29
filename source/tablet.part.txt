@@ -1,0 +1,81 @@
+partdown 3
+// Surface Pro 3 (model 1631), hung in portrait with its charging edge down. Its back lies on Y = 0, its lower edge on
+// Z = 0, and the screen faces -Y.
+part "Surface Pro 3" {
+  material "Magnesium and glass" (density: 1500 kg/m3)
+  mass 800 g
+  color "#b4b9be"
+  bought
+  designation "Microsoft Surface Pro 3 (model 1631)"
+
+  // Maker's outside sizes, turned upright.
+  param width = 201.3 mm "Width"
+  param height = 292.1 mm "Height"
+  param thick = 9.1 mm "Thickness"
+
+  // The corners are scaled from a photo to about 1 mm, and the slope of the two long edges too.
+  // rough: the slope of the two short edges is taken to be the same.
+  sketch face_plan on xz { outline = rect(width, height, center: [0, height / 2], corner: 5 mm) }
+  body = extrude(face_plan, thick)
+  sloped_edges = chamfer(edges(body.back, body.sides), [3.4 mm, 8.8 mm], along: body.back)
+
+  // The lit area of the 12 inch, 3:2 screen, inside its black border.
+  sketch screen_plan on body.front { lit = rect(169 mm, 253.6 mm, center: [0, height / 2]) }
+  screen = cut(screen_plan, depth: 0.1 mm)
+  color body.front "#17191c"
+  color screen.floor "#2f5d7c"
+
+  // Sockets in the lower edge, scaled from a photo to about 1 mm: charging on the left, then USB and the display socket.
+  param charge_x = -36.1 mm "Charging slot from the middle"
+  sketch socket_plan on xy(6 mm) {
+    charging = rect(20.2 mm, 1.6 mm, center: [charge_x, -5.3 mm])
+    usb = rect(13 mm, 5.4 mm, center: [37.7 mm, -5.2 mm])
+    display = rect(7.6 mm, 4.8 mm, center: [61.7 mm, -5.2 mm])
+    sockets = charging + usb + display
+  }
+  sockets = cut(socket_plan, depth: 8 mm)
+
+  // Everything below is scaled from photos, along the edges to about 1.5 mm. Seen from the front with the charging edge
+  // down, power is on the right and volume and headset are on top.
+  // rough: how far the buttons, the jack and the vents lie behind the glass, and how far the buttons stand out, are guesses.
+  param power_down = 32 mm "Power button, below the top"
+  param volume_x = 49.6 mm "Volume buttons from the middle"
+  sketch power_view on yz(width / 2 - 6 mm) { button = rect(2.6 mm, 15 mm, center: [-6 mm, height - power_down], corner: 1.2 mm) }
+  power_button = extrude(power_view, 5.4 mm)
+  sketch volume_view on xy(height - 6 mm) { rocker = rect(22 mm, 2.6 mm, center: [volume_x, -6 mm], corner: 1.2 mm) }
+  volume_button = extrude(volume_view, 5.4 mm)
+  sketch jack_view on xy(height + 1 mm) { jack = circle(d: 3.5 mm, center: [91.7 mm, -6 mm]) }
+  headset_jack = cut(jack_view, depth: 12 mm)
+
+  // The two speakers: notches in the glass at its rim, near the right end of the top and bottom edges.
+  param speaker_x = 73.6 mm "Speakers from the middle"
+  sketch speaker_view on body.front {
+    top_slot = rect(24 mm, 1 mm, center: [speaker_x, height - 1.5 mm])
+    low_slot = rect(24 mm, 1 mm, center: [speaker_x, 1.5 mm])
+    slots = top_slot + low_slot
+  }
+  speakers = cut(speaker_view, depth: 0.6 mm)
+  color speakers.floor "#8a9097"
+
+  // The touch button in the lower border, and the front camera.
+  sketch touch_view on body.front {
+    logo = rect(6 mm, 6 mm, center: [0, 9 mm]) - rect(6 mm, 0.6 mm, center: [0, 9 mm]) - rect(0.6 mm, 6 mm, center: [0, 9 mm])
+    camera = circle(d: 3 mm, center: [width / 2 - 8 mm, height / 2])
+    marks = logo + camera
+  }
+  touch_marks = cut(touch_view, depth: 0.1 mm)
+  color touch_marks.floor "#8a9097"
+
+  // Exhaust holes next to the back: along the whole right side, and 87 mm of the top and bottom edges.
+  sketch side_vent_view on yz(width / 2 + 1 mm) {
+    holes = repeat(rect(1 mm, 5 mm, center: [-1.3 mm, 0]), at: row(from: [0, 12 mm], to: [0, height - 12 mm], count: 39))
+  }
+  side_vents = cut(side_vent_view, depth: 4.8 mm)
+  sketch end_vent_view on xy(3.9 mm) { holes = repeat(rect(5 mm, 1 mm, center: [0, -1.3 mm]), at: row(from: [16 mm, 0], to: [93 mm, 0], count: 12)) }
+  low_vents = cut(end_vent_view, depth: 6 mm)
+  sketch top_vent_view on xy(height + 1 mm) { holes = repeat(rect(5 mm, 1 mm, center: [0, -1.3 mm]), at: row(from: [16 mm, 0], to: [93 mm, 0], count: 12)) }
+  top_vents = cut(top_vent_view, depth: 4.9 mm)
+
+  frame charging_slot = place(origin: [charge_x, -5.3 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
