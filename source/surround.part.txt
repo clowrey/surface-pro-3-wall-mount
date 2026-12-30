@@ -98,15 +98,16 @@ part "Surround" {
   other_fingers = mirror(fingers, across: yz)
   soft_fingers = fillet(edges(fingers + other_fingers, side_air, concave), 1.7 mm)
 
-  // The air slots have sloped corners toward the wall, so that only 4 mm of each has to print as a bridge.
+  // The air slots are 6 mm wide and close to a point toward the wall at 45 degrees, so that nothing has to print as a bridge.
+  // why: in PETG and nylon even a 4 mm bridge sagged. Most of the air leaves through the sides.
   let low_y = plate.tablet_y - 1.4 mm
   sketch low_air_view on xy(12 mm) {
-    air = repeat(polygon([[-4 mm, low_y - 2 mm], [4 mm, low_y - 2 mm], [4 mm, low_y], [2 mm, low_y + 2 mm], [-2 mm, low_y + 2 mm], [-4 mm, low_y]]), at: row(from: [18.2 mm, 0], to: [63.2 mm, 0], count: 4))
+    air = repeat(polygon([[-3 mm, low_y - 2 mm], [3 mm, low_y - 2 mm], [3 mm, low_y - 1 mm], [0, low_y + 2 mm], [-3 mm, low_y - 1 mm]]), at: row(from: [18.2 mm, 0], to: [63.2 mm, 0], count: 4))
   }
   low_air = cut(low_air_view, depth: 15 mm)
   let top_y = plate.tablet_y - 3.2 mm
   sketch top_air_view on xy(out_top + 2 mm) {
-    air = repeat(polygon([[-5.5 mm, top_y - 3.5 mm], [5.5 mm, top_y - 3.5 mm], [5.5 mm, top_y], [2 mm, top_y + 3.5 mm], [-2 mm, top_y + 3.5 mm], [-5.5 mm, top_y]]), at: [[-73 mm, 0], [-58 mm, 0], [-43 mm, 0], [-28 mm, 0], [-13 mm, 0], [2 mm, 0], [17 mm, 0], [30 mm, 0], [72 mm, 0], [86 mm, 0]])
+    air = repeat(polygon([[-3 mm, top_y - 3.5 mm], [3 mm, top_y - 3.5 mm], [3 mm, top_y + 0.5 mm], [0, top_y + 3.5 mm], [-3 mm, top_y + 0.5 mm]]), at: [[-73 mm, 0], [-58 mm, 0], [-43 mm, 0], [-28 mm, 0], [-13 mm, 0], [2 mm, 0], [17 mm, 0], [30 mm, 0], [72 mm, 0], [86 mm, 0]])
   }
   top_air = cut(top_air_view, depth: 12 mm)
 
