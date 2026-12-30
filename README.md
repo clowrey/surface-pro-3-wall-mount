@@ -22,7 +22,13 @@ It turns an old Surface Pro 3 into an always-on wall display: a family calendar 
 - 17.3 mm deep, 213.3 x 312.8 mm.
 - The black border that stays visible is equally wide on all four sides (11.6 mm), with a small dip around the Windows button. The front camera stays clear.
 - Five round holes over each speaker. Air notches run down the sides, with small slots at the top and bottom.
-- Paperclip holes reach the power button (right side) and volume buttons (top). The headset jack is covered.
+- Three printed push buttons reach the power button (right side) and both ends of the volume rocker (top). They stick out about 1.2 mm. There is also a frame with small paperclip holes instead. The headset jack is covered.
+
+### Push buttons or paperclip holes
+
+`push_buttons` at the top of `source/main.asm.txt` picks the version: 1 for push buttons, 0 for paperclip holes. In 3D Builds it is a slider. Both versions are in `print/` and `step/`.
+
+The buttons go in from the inside of the frame until two tiny ridges click through the opening. A wider foot keeps them from coming out at the front. How far the tablet's own buttons stand out (0.4 mm) was read from a photo, so **print the buttons first and try them**: if one rattles or stays pressed, change `longer` in `source/button.part.txt`.
 
 ## Files
 
@@ -38,11 +44,12 @@ The files in `print/` are Bambu Studio projects for the H2D with a 0.4 mm nozzle
 
 | | Wall plate | Frame |
 |---|---|---|
-| File | `surface-pro-3-plate.3mf` | `surface-pro-3-surround.3mf` |
+| File | `surface-pro-3-plate.3mf` | `surface-pro-3-surround.3mf`, or `surface-pro-3-surround-paperclip-holes.3mf` |
 | Face down | Wall side | Front |
 | Size on the bed | 213.3 x 297.5 mm | 213.3 x 312.8 mm |
-| Sliced (estimate) | 172 g, 5.6 h | 99 g, 4.1 h |
+| Sliced (estimate) | 172 g, 5.6 h | 98 g, 4.1 h |
 
+- `surface-pro-3-buttons.3mf`: the three push buttons, foot down. Under 1 g, about 20 minutes
 - 0.2 mm layers, 5 walls, 100% infill
 - 3 mm brim: the most that fits front to back on the H2D's 320 mm deep bed
 - No supports: the locks slope 45 degrees, the air slots close to a point, and only the round tops of small holes are left
@@ -61,8 +68,9 @@ The files in `print/` are Bambu Studio projects for the H2D with a 0.4 mm nozzle
 3. Drill a 16 mm hole for the wire, centered 67 mm left of the middle (for a cord that leaves to the left) and 12 mm above the frame's bottom edge. The plate has an arc that marks it. Check for pipes and wiring first.
 4. Bring the charger's low-voltage wire through. Keep the power brick out of the wall, put a stop on the wire so it can't slip back, and check your local code.
 5. Screw the plate to the wall, plug in the tablet, and stand it on the plate with the charging edge down. **Keep a hand on it: nothing holds it until the frame is on.**
-6. Put the frame on about 3 mm high and slide it down until it stops.
-7. Drive the three M3 screws in from underneath: the outer two until just snug, then the middle one only until it touches. **Don't crank them down**, because that can crack the plastic. To take the frame off, remove them and slide it up.
+6. With push buttons, click the three into the frame from the inside: the longer one on the right side, the two shorter ones on top.
+7. Put the frame on about 3 mm high and slide it down until it stops.
+8. Drive the three M3 screws in from underneath: the outer two until just snug, then the middle one only until it touches. **Don't crank them down**, because that can crack the plastic. To take the frame off, remove them and slide it up.
 
 ## Strength
 

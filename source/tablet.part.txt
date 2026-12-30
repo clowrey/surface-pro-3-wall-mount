@@ -49,15 +49,17 @@ part "Surface Pro 3" {
 
   // Seen from the front with the charging edge down, power is on the right, and volume and headset are on top.
   // why: measured the buttons and the top speaker with a caliper.
-  // rough: the jack and the vents are scaled from photos, and how far the buttons stand out is a guess.
+  // why: two photos agree with the caliper: 14.8 mm of power button, 21.8 mm of volume rocker, both 3.3 mm wide.
+  // rough: the jack and the vents are scaled from photos. That the buttons stand out 0.4 mm is read from one small photo.
   param button_depth = 4 mm "Buttons, behind the glass"
+  param button_out = 0.4 mm in 0..1 mm "Buttons stand out past the glass"
   param power_down = 33 mm "Power button, below the top"
   param volume_x = 48.7 mm "Volume buttons from the middle"
-  sketch power_view on yz(width / 2 - 6 mm) { button = rect(2.6 mm, 15 mm, center: [button_depth - thick, height - power_down], corner: 1.2 mm) }
-  power_button = extrude(power_view, 5.4 mm)
-  sketch volume_view on xy(height - 6 mm) { rocker = rect(22 mm, 2.6 mm, center: [volume_x, button_depth - thick], corner: 1.2 mm) }
-  volume_button = extrude(volume_view, 5.4 mm)
-  sketch jack_view on xy(height + 1 mm) { jack = circle(d: 3.5 mm, center: [91.7 mm, -6 mm]) }
+  sketch power_view on yz(width / 2 - 6 mm) { button = rect(3.3 mm, 14.8 mm, center: [button_depth - thick, height - power_down], corner: 1.6 mm) }
+  power_button = extrude(power_view, 6 mm + button_out)
+  sketch volume_view on xy(height - 6 mm) { rocker = rect(21.8 mm, 3.3 mm, center: [volume_x, button_depth - thick], corner: 1.6 mm) }
+  volume_button = extrude(volume_view, 6 mm + button_out)
+  sketch jack_view on xy(height + 1 mm) { jack = circle(d: 3.5 mm, center: [91.6 mm, 3.8 mm - thick]) }
   headset_jack = cut(jack_view, depth: 12 mm)
 
   // The two speakers: notches in the glass, open to its very rim, near the right end of the top and bottom edges.
@@ -99,14 +101,18 @@ part "Surface Pro 3" {
   color touch_marks.floor "#e6e9ec"
 
   // The rear camera with its light and microphone.
-  // rough: placed by comparing their spacing with the front ones. They face the wall.
+  // why: scaled from a photo of the back to about 0.5 mm. They face the wall.
   sketch rear_view on xz(0) {
-    lens = circle(d: 3.7 mm, center: [width / 2 - 8.5 mm, height / 2])
-    light = circle(d: 0.9 mm, center: [width / 2 - 8.5 mm, height / 2 + 9.1 mm])
-    mic = circle(d: 0.9 mm, center: [width / 2 - 8.5 mm, height / 2 + 17 mm])
+    lens = circle(d: 5 mm, center: [width / 2 - 8.5 mm, height / 2 - 17.3 mm])
+    light = circle(d: 1.2 mm, center: [width / 2 - 8.5 mm, height / 2 - 4.3 mm])
+    mic = circle(d: 1.2 mm, center: [width / 2 - 8.5 mm, height / 2 + 6.9 mm])
     marks = lens + light + mic
   }
   rear_marks = cut(rear_view, both: true, depth: 0.8 mm)
+
+  // The hinge line of the kickstand, across the middle of the back.
+  sketch seam_view on xz(0) { seam = rect(0.4 mm, height - 7 mm, center: [-0.4 mm, height / 2]) }
+  kickstand_seam = cut(seam_view, both: true, depth: 0.6 mm)
 
   // Exhaust slots next to the back, 2 mm wide and 2.75 mm apart: along the whole right side, and 87 mm of the top and bottom edges.
   sketch side_vent_view on yz(width / 2 + 1 mm) {

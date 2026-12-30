@@ -11,6 +11,7 @@ part "Surround" {
   or made by print(process: "SLS"), material "PA12"
   or made by print(walls: 5, infill: 100), material "PETG"
 
+  param push_buttons: count = 1 in 0..1 "Push buttons (1) or paperclip holes (0)"
   param side_gap = 1 mm in 0.6..2 mm "Gap round the tablet"
   param wall = 3.2 mm in 2.4..4 mm "Upper wall"
   // why: the hooks sit in the side walls. Nothing may reach further in, or the surround won't pass over the tablet.
@@ -141,10 +142,34 @@ part "Surround" {
   }
   top_air = cut(top_air_view, depth: 12 mm)
 
-  // Holes for a paperclip: one over the power button, on the right, and one over each end of the volume rocker, on top.
-  // why: the buttons are rarely needed. The holes are long across the edge, so that they still meet the buttons if those sit a little deeper.
+  // Over the power button on the right, and over both ends of the volume rocker on top: openings for push buttons, or
+  // holes for a paperclip.
+  // why: the user wants both versions in one file, picked by push_buttons.
   let power_z = plate.tablet_z + tablet.height - tablet.power_down
   let button_y = plate.tablet_y - tablet.thick + tablet.button_depth
+  // Pockets for the feet of the push buttons, behind their openings. They run out at 45 degrees toward the wall.
+  // why: the foot is wider than the opening, so the button can't fall out of the frame.
+  // why: with paperclip holes, the pockets and openings shrink until the hollows and holes below swallow them.
+  let pocket_h = [3 mm, 3.75 mm][push_buttons]
+  let power_deep = [0.5 mm, 1.9 mm][push_buttons]
+  let volume_deep = [0.5 mm, 1.5 mm][push_buttons]
+  sketch power_pocket_view on xy(power_z + 6.6 mm) { room = polygon([[in_x - 1 mm, button_y - pocket_h], [in_x + power_deep, button_y - pocket_h], [in_x + power_deep, button_y + pocket_h], [in_x - 1 mm, button_y + pocket_h + power_deep + 1 mm]]) }
+  power_pocket = cut(power_pocket_view, depth: 13.2 mm)
+  sketch volume_pocket_view on yz(tablet.volume_x) { room = polygon([[button_y - pocket_h, in_top - 1 mm], [button_y - pocket_h, in_top + volume_deep], [button_y + pocket_h, in_top + volume_deep], [button_y + pocket_h + volume_deep + 1 mm, in_top - 1 mm]]) }
+  volume_pocket = cut(volume_pocket_view, depth: 27.2 mm, both: true)
+  // Diamond openings with round corners.
+  // why: all their sides slope 45 degrees, so nothing has to print as a bridge.
+  let open_half = [0.9 mm, 4 mm][push_buttons]
+  let open_round = [0.1 mm, 0.8 mm][push_buttons]
+  sketch power_open_view on yz(out_x + 1 mm) { diamond = polygon([[button_y - open_half, power_z], [button_y, power_z - open_half], [button_y + open_half, power_z], [button_y, power_z + open_half]], corner: open_round) }
+  power_opening = cut(power_open_view, depth: side_wall + 3 mm)
+  sketch volume_open_view on xy(out_top + 1 mm) {
+    one = polygon([[tablet.volume_x - 7 mm - open_half, button_y], [tablet.volume_x - 7 mm, button_y - open_half], [tablet.volume_x - 7 mm + open_half, button_y], [tablet.volume_x - 7 mm, button_y + open_half]], corner: open_round)
+    diamonds = one + move(one, by: [14 mm, 0])
+  }
+  volume_openings = cut(volume_open_view, depth: wall + 3 mm)
+  // The paperclip holes. The diamonds take them in.
+  // why: they are long across the edge, so that they still meet the buttons if those sit a little deeper.
   sketch power_pin_view on yz(out_x + 1 mm) { pin = slot(from: [button_y - 1.5 mm, power_z], to: [button_y + 1.5 mm, power_z], width: 2.2 mm) }
   power_pin = cut(power_pin_view, depth: side_wall + 3 mm)
   sketch volume_pin_view on xy(out_top + 1 mm) {
@@ -152,7 +177,7 @@ part "Surround" {
     pins = one + move(one, by: [14 mm, 0])
   }
   volume_pins = cut(volume_pin_view, depth: wall + 3 mm)
-  // Hollows behind those holes keep the walls off the buttons, which stand slightly proud. They run out at 45 degrees
+  // Hollows behind those holes keep the walls off the tablet's buttons, which stand slightly proud. They run out at 45 degrees
   // toward the wall.
   sketch power_relief_view on xy(power_z + 12 mm) { room = polygon([[in_x - 1 mm, button_y - 3.25 mm], [in_x + 1.2 mm, button_y - 3.25 mm], [in_x + 1.2 mm, button_y + 3.25 mm], [in_x - 1 mm, button_y + 5.45 mm]]) }
   power_relief = cut(power_relief_view, depth: 24 mm)
@@ -195,5 +220,9 @@ part "Surround" {
   frame print_bed = place(origin: [0, front_y, 100 mm], z: [0, -1, 0], x: [1, 0, 0])
   frame hook_axis = place(origin: [0, 0, plate.top_z], z: [0, 0, 1], x: [1, 0, 0])
   frame heads = axis(screw_holes, at: body.side(outside.bottom))
+  // Where the push buttons rest on the tablet's own.
+  frame power_seat = place(origin: [tablet.width / 2 + tablet.button_out, button_y, power_z], z: [1, 0, 0], x: [0, 0, 1])
+  frame volume_seat = place(origin: [tablet.volume_x - 7 mm, button_y, plate.tablet_z + tablet.height + tablet.button_out], z: [0, 0, 1], x: [1, 0, 0])
+  frame volume_seat_two = place(origin: [tablet.volume_x + 7 mm, button_y, plate.tablet_z + tablet.height + tablet.button_out], z: [0, 0, 1], x: [1, 0, 0])
   frame insert_seats = axis(screw_holes, at: pads.end)
 }

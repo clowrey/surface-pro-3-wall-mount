@@ -1,10 +1,15 @@
 partdown 3
 // The wall is the plane Y = 0, Z is up, and the room is toward -Y.
 assembly "Surface Pro 3 wall mount" {
+  // One design, two versions of the frame: with push buttons, or with small holes for a paperclip.
+  param push_buttons: count = 1 in 0..1 "Push buttons (1) or paperclip holes (0)"
   use plate = part("plate.part")
   use tablet = part("tablet.part")
   use plug = part("plug.part")
-  use surround = part("surround.part")
+  use surround = part("surround.part", push_buttons: push_buttons)
+  use power_button = part("button.part", volume_side: 0, copies: push_buttons)
+  use volume_button = part("button.part", volume_side: 1, copies: push_buttons)
+  use volume_button_two = part("button.part", volume_side: 1, copies: push_buttons)
   use screws = part("screw.part", copies: 9)
   use locks = part("lock_screw.part", copies: 3)
   use inserts = part("insert.part", copies: 3)
@@ -14,6 +19,9 @@ assembly "Surface Pro 3 wall mount" {
   // The surround goes on 2.6 mm too high and slides down behind the hooks.
   joint drop = prismatic(plate.hook, surround.hook_axis, same_way: true, limit: 0..2.6 mm, at: 0 mm)
   joint pressed_in = fixed(surround.insert_seats, inserts.seat, same_way: true, offset_a: place(origin: [0, 0, -0.2 mm], z: [0, 0, 1]))
+  joint power_rests = fixed(surround.power_seat, power_button.seat, same_way: true)
+  joint volume_rests = fixed(surround.volume_seat, volume_button.seat, same_way: true)
+  joint volume_rests_two = fixed(surround.volume_seat_two, volume_button_two.seat, same_way: true)
   // The lock screws come out before the surround can slide up.
   joint unscrew = prismatic(surround.heads[0], locks[0].head, same_way: true, offset_a: place(origin: [0, 0, -1.5 mm], z: [0, 0, 1]), limit: 0..14 mm, at: 0 mm)
   joint unscrew_middle = prismatic(surround.heads[1], locks[1].head, same_way: true, offset_a: place(origin: [0, 0, -1.5 mm], z: [0, 0, 1]), follows: unscrew, ratio: 1)
