@@ -119,9 +119,9 @@ part "Surround" {
   other_fingers = mirror(fingers, across: yz)
   soft_fingers = fillet(edges(fingers + other_fingers, side_air, concave), 1.7 mm)
   // A rounded ridge on each finger's slope, for the groove in the wall plate's hook. It centers the surround.
-  // It is five narrow flats, within 0.05 mm of the groove's curve, so that a stress test can rest it on them.
+  // why: a true arc, the same one as the groove's.
   frame v_foot = place(origin: [plate.v_x, -3 mm, 49.6 mm], z: [0, -1, 1], x: [1, 0, 0])
-  sketch v_view on v_foot { ridge = polygon([[-plate.v_half, 0.3 mm], [-plate.v_half, 0], [-0.657 * plate.v_half, -0.624 * plate.v_h], [-0.229 * plate.v_half, -0.957 * plate.v_h], [0.229 * plate.v_half, -0.957 * plate.v_h], [0.657 * plate.v_half, -0.624 * plate.v_h], [plate.v_half, 0], [plate.v_half, 0.3 mm]]) }
+  sketch v_view on v_foot { ridge = path([-plate.v_half, 0.3 mm], line([-plate.v_half, 0]), arc([plate.v_half, 0], through: [0, -plate.v_h]), line([plate.v_half, 0.3 mm])) }
   one_v = extrude(v_view, 8.2 mm)
   more_vs = repeat(one_v, count: 8, by: [0, 0, 29 mm])
   // why: level with the fingers, so that they still pass over the hooks' tips.

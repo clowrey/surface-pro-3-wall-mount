@@ -74,14 +74,14 @@ The files in `print/` are Bambu Studio projects for the H2D with a 0.4 mm nozzle
 
 ## Strength
 
-These are computer estimates for damp PA6-GF, not measurements. A safety factor under 1 means it could crack at that load.
+These are computer estimates for damp PA6-GF, not measurements. They simplify how the round ridges sit in their grooves. A safety factor under 1 means it could crack at that load.
 
 | Load | Safety factor | Goal | Meets goal |
 |---|---|---|---|
-| Tablet pushing outward at 5x its weight | 7.0 | 3 | Yes |
+| Tablet pushing outward at 5x its weight | 6.1 | 3 | Yes |
 | Frame lifted with 150 N (15 kg) | 3.1 | 2 | Yes |
 | Lock screws snug (20, 5 and 20 N) | 3.6 | 2 | Yes |
-| 60 N (6 kg) pull at one spot on the side | 1.46 | 2 | No |
+| 60 N (6 kg) pull at one spot on the side | 1.29 | 2 | No |
 | 100 N (10 kg) pull at one spot on the bottom | 1.36 | 2 | No |
 | 108 N (11 kg) pushing down, held by the middle wall screws only | 2.02 | 3 | No |
 | 40 N (4 kg) pull on a single hook | 0.87 | 2 | No |
