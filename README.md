@@ -35,7 +35,7 @@ The buttons go in from the inside of the frame until two tiny ridges click throu
 | Folder | Contents |
 |---|---|
 | `print/` | 3MF files, one part per plate |
-| `step/` | STEP files of each part, and of the assembly with the tablet, plug and screws for reference |
+| `step/` | STEP files of each part, lying as it prints (print side down, long side front to back), and of the assembly with the tablet, plug and screws for reference |
 | `source/` | The design's source, in Partdown (3D Builds) |
 
 ## Printing
