@@ -105,7 +105,9 @@ part "Wall plate" {
     one = polygon([[0, -7 mm], [-hook_deep, -7 mm], [-hook_deep, 4.3 mm], [-6 mm, 4.3 mm], [-2.7 mm, 1 mm], [0, 1 mm]])
     hooks = repeat(one, at: hook_zs)
   }
-  side_hooks = extrude(side_hook_view, 6.4 mm)
+  // why: level with the outside of the surround, so that a flat strip is left beside the groove instead of a sharp edge.
+  let hook_end = tablet.width / 2 + 6 mm
+  side_hooks = extrude(side_hook_view, hook_end - hook_x)
   // Each hook has a solid root beside the surround's wall.
   sketch hook_root_view on yz(hook_x) {
     roots = repeat(rect(hook_deep, 15.0 mm, center: [-hook_deep / 2, 0.5 mm]), at: hook_zs)

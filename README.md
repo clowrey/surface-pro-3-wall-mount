@@ -39,8 +39,8 @@ The files in `print/` are Bambu Studio projects for the H2D with a 0.4 mm nozzle
 |---|---|---|
 | File | `surface-pro-3-plate.3mf` | `surface-pro-3-surround.3mf` |
 | Face down | Wall side | Front |
-| Size on the bed | 211.5 x 297.5 mm | 213.3 x 312.8 mm |
-| Sliced (estimate) | 170 g, 5.6 h | 93 g, 3.9 h |
+| Size on the bed | 213.3 x 297.5 mm | 213.3 x 312.8 mm |
+| Sliced (estimate) | 172 g, 5.6 h | 93 g, 3.9 h |
 
 - 0.2 mm layers, 5 walls, 100% infill
 - 3 mm brim: the most that fits front to back on the H2D's 320 mm deep bed
@@ -74,8 +74,8 @@ These are computer estimates for damp PA6-GF, not measurements. A safety factor 
 | Lock screws snug (20, 5 and 20 N) | 3.1 | 2 | Yes |
 | 60 N (6 kg) pull at one spot on the side | 1.33 | 2 | No |
 | 100 N (10 kg) pull at one spot on the bottom | 1.35 | 2 | No |
-| 108 N (11 kg) pushing down, held by the middle wall screws only | 2.23 | 3 | No |
-| 40 N (4 kg) pull on a single hook | 0.85 | 2 | No |
+| 108 N (11 kg) pushing down, held by the middle wall screws only | 2.02 | 3 | No |
+| 40 N (4 kg) pull on a single hook | 0.87 | 2 | No |
 
 It should hold the 0.8 kg tablet, but it isn't meant to take a hard pull. The wall screws and anchors, the grip of the inserts, heat, and years of load were not checked. Have someone qualified check the design before you use it, and don't hang it where it could fall on someone.
 
