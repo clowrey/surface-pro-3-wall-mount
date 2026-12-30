@@ -15,10 +15,14 @@ part "Surround" {
   param wall = 3.2 mm in 2.4..4 mm "Upper wall"
   // why: the hooks sit in the side walls. Nothing may reach further in, or the surround won't pass over the tablet.
   param side_wall = 5 mm in 3.6..6 mm "Side walls"
-  param lip = 4 mm in 3..6 mm "Lip over the glass, left and right"
-  // why: the touch button starts 5 mm above the tablet's lower edge.
-  param end_lip = 2 mm in 1.6..4 mm "Lip over the glass, top and bottom"
+  // why: the front camera's ring starts 5.8 mm from the tablet's edge, and the lip must stay clear of it.
+  param lip = 4.5 mm in 3..5 mm "Lip over the glass, left and right"
   param lip_t = 2.4 mm in 1.8..3 mm "Thickness of the front"
+
+  // The black border that stays visible is equally wide on all four sides.
+  // why: the tablet's own border is 3 mm wider at the top and bottom, so the lip is too.
+  let border = (tablet.width - tablet.lit_w) / 2 - lip
+  let end_lip = (tablet.height - tablet.lit_h) / 2 - border
 
   let in_x = tablet.width / 2 + side_gap
   let out_x = in_x + side_wall
@@ -36,7 +40,14 @@ part "Surround" {
   soft_front = chamfer(edges(body.end, body.sides), 1.2 mm)
   sketch inside_view on xz(-in_y) { inside = rect(2 * in_x, in_top - plate.floor_t, center: [0, (in_top + plate.floor_t) / 2], corner: [2 mm, 2 mm, 6 mm, 6 mm]) }
   hollow = cut(inside_view, depth: 30 mm)
-  sketch screen_view on xz { opening = rect(tablet.width - 2 * lip, open_top - open_low, center: [0, (open_top + open_low) / 2], corner: 4 mm) }
+  // The lower edge dips in the middle, round the touch button with the Windows logo.
+  // why: the logo starts 5.2 mm above the tablet's lower edge, and a finger has to reach it.
+  let dip = plate.tablet_z + 3.6 mm
+  sketch screen_view on xz {
+    window = rect(tablet.width - 2 * lip, open_top - open_low, center: [0, (open_top + open_low) / 2])
+    dimple = polygon([[-6.5 mm, dip], [6.5 mm, dip], [6.5 mm + open_low - dip, open_low], [6.5 mm + open_low - dip, open_low + 1 mm], [-6.5 mm - open_low + dip, open_low + 1 mm], [-6.5 mm - open_low + dip, open_low]])
+    opening = round(window + dimple, 4 mm)
+  }
   opening = cut(screen_view)
   soft_opening = chamfer(edges(body.end, opening.walls), 1 mm)
 
@@ -148,14 +159,23 @@ part "Surround" {
   sketch volume_relief_view on yz(tablet.volume_x) { room = polygon([[button_y - 3.25 mm, in_top - 1 mm], [button_y - 3.25 mm, in_top + 1.2 mm], [button_y + 3.25 mm, in_top + 1.2 mm], [button_y + 5.45 mm, in_top - 1 mm]]) }
   volume_relief = cut(volume_relief_view, depth: 30 mm, both: true)
 
-  // The front is open at both speakers, right to the glass's rim.
-  // why: the speakers are notches in the very edge of the glass, so a lip of any width would cover them.
-  sketch speaker_view on xz(20 mm) {
-    low = rect(32 mm, 6 mm, center: [tablet.speaker_x, plate.tablet_z + 2.6 mm], corner: 1.5 mm)
-    high = rect(32 mm, 6 mm, center: [tablet.speaker_x, plate.tablet_z + tablet.height - 2.6 mm], corner: 1.5 mm)
-    openings = low + high
+  // A row of five round holes over each speaker, centered between the opening and the upper edge.
+  // why: the speaker is a notch in the very rim of the glass. The holes cover all of its depth, and a shallow channel
+  // behind them joins them, so that the bridges between the holes don't cover any of its length.
+  let hole_in = (end_lip - side_gap - wall) / 2
+  let low_hole = plate.tablet_z + hole_in
+  let high_hole = plate.tablet_z + tablet.height - hole_in
+  sketch channel_view on xz(-in_y) {
+    one = slot(from: [tablet.speaker_x - 10.8 mm, low_hole], to: [tablet.speaker_x + 10.8 mm, low_hole], width: 3.8 mm)
+    channels = one + move(one, by: [0, high_hole - low_hole])
   }
-  speaker_openings = cut(speaker_view, depth: 20 mm + in_y + 0.01 mm)
+  speaker_channels = cut(channel_view, both: true, depth: 1.6 mm)
+  sketch speaker_view on xz(-front_y) {
+    low = repeat(circle(d: 3.2 mm), at: row(from: [tablet.speaker_x - 10.8 mm, low_hole], to: [tablet.speaker_x + 10.8 mm, low_hole], count: 5))
+    holes = low + move(low, by: [0, high_hole - low_hole])
+  }
+  speaker_holes = cut(speaker_view, both: true, depth: 2 * lip_t + 1 mm)
+  soft_holes = chamfer(edges(body.end, speaker_holes), 0.4 mm)
 
   // More room in front of the plug.
   sketch plug_front on xz(0.8 mm - in_y) { clear = rect(62 mm, 8 mm, center: [tablet.charge_x, plate.tablet_z - 4 mm], corner: 1.5 mm) }

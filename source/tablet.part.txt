@@ -15,28 +15,34 @@ part "Surface Pro 3" {
   param height = 292.1 mm "Height"
   param thick = 9.6 mm "Thickness"
 
-  // The corners are scaled from a photo to about 1 mm, and the slope of the two long edges too.
+  // Everything on the front is measured in a 5829 pixel photo, corrected for the camera's angle: good to about 0.3 mm.
+  // The slope of the two long edges is scaled from a photo to about 1 mm.
   // rough: the slope of the two short edges is taken to be the same.
   sketch face_plan on xz { outline = rect(width, height, center: [0, height / 2], corner: 5 mm) }
   body = extrude(face_plan, thick)
   sloped_edges = chamfer(edges(body.back, body.sides), [3.4 mm, 8.8 mm], along: body.back)
 
-  // The lit area of the 12 inch, 3:2 screen, inside its black border.
-  sketch screen_plan on body.front { lit = rect(169 mm, 253.6 mm, center: [0, height / 2]) }
-  screen = cut(screen_plan, depth: 0.1 mm)
+  // The clear window in the black border, and the lit area of the 12 inch, 3:2 screen inside it.
+  param lit_w = 169 mm "Lit screen, width"
+  param lit_h = 253.6 mm "Lit screen, height"
+  sketch window_plan on body.front { clear = rect(171.5 mm, 257 mm, center: [0, height / 2]) }
+  window = cut(window_plan, depth: 0.05 mm)
+  sketch screen_plan on xz(thick - 0.05 mm) { lit = rect(lit_w, lit_h, center: [0, height / 2]) }
+  screen = cut(screen_plan, both: true, depth: 0.2 mm)
   color body.front "#17191c"
+  color window.floor "#23272c"
   color screen.floor "#2f5d7c"
 
-  // Sockets in the lower edge, scaled from a photo to about 1 mm: charging on the left, then USB and the display socket.
+  // Sockets in the lower edge, scaled from two photos to about 1 mm: charging on the left, then USB and the display socket.
   // rough: the plug measures from 48 to 90.5 mm from the left edge. That puts the slot 66 mm from it if the cord
   // pointed right, and photos say 64.6 mm, so this is halfway.
   param charge_x = -35.3 mm "Charging slot from the middle"
-  // rough: taken to be as far behind the glass as the buttons are.
-  let port_y = 4 mm - thick
+  let port_y = 4.2 mm - thick
+  let usb_y = 5.4 mm - thick
   sketch socket_plan on xy(6 mm) {
-    charging = rect(20.2 mm, 1.6 mm, center: [charge_x, port_y])
-    usb = rect(13 mm, 5.4 mm, center: [37.7 mm, port_y])
-    display = rect(7.6 mm, 4.8 mm, center: [61.7 mm, port_y])
+    charging = slot(from: [charge_x - 9.2 mm, port_y], to: [charge_x + 9.2 mm, port_y], width: 1.9 mm)
+    usb = rect(13 mm, 5.4 mm, center: [37.7 mm, usb_y], corner: 0.4 mm)
+    display = rect(8 mm, 4.9 mm, center: [61.5 mm, usb_y], corner: 0.8 mm)
     sockets = charging + usb + display
   }
   sockets = cut(socket_plan, depth: 8 mm)
@@ -54,34 +60,62 @@ part "Surface Pro 3" {
   sketch jack_view on xy(height + 1 mm) { jack = circle(d: 3.5 mm, center: [91.7 mm, -6 mm]) }
   headset_jack = cut(jack_view, depth: 12 mm)
 
-  // The two speakers: notches in the glass at its rim, near the right end of the top and bottom edges.
-  // rough: only the top one was measured, and the bottom one is taken to match it.
-  param speaker_x = 72.7 mm "Speakers from the middle"
+  // The two speakers: notches in the glass, open to its very rim, near the right end of the top and bottom edges.
+  // why: both are 24.7 mm long and 1 mm deep, and start 14.3 mm from the corner's edge in the photo.
+  param speaker_x = 74 mm "Speakers from the middle"
+  param speaker_w = 24.7 mm "Length of a speaker's notch"
   sketch speaker_view on body.front {
-    top_slot = rect(24 mm, 1 mm, center: [speaker_x, height - 1.5 mm])
-    low_slot = rect(24 mm, 1 mm, center: [speaker_x, 1.5 mm])
-    slots = top_slot + low_slot
+    notch = rect(speaker_w, 2 mm, corner: 0.5 mm)
+    slots = move(notch, by: [speaker_x, height]) + move(notch, by: [speaker_x, 0])
   }
-  speakers = cut(speaker_view, depth: 0.6 mm)
-  color speakers.floor "#8a9097"
+  speakers = cut(speaker_view, depth: 0.8 mm)
+  color speakers.floor "#3a4047"
 
-  // The touch button in the lower border, and the front camera.
+  // The front camera, the small light beside it and the microphone's hole, in the right border at half height.
+  // rough: which of the two small dots is the light and which the microphone is read from photos.
+  param camera_in = 7.3 mm "Camera, from the tablet's edge"
+  let eye_x = width / 2 - camera_in
+  sketch eye_view on body.front { eye = circle(d: 2.9 mm, center: [eye_x, height / 2]) - circle(d: 1.7 mm, center: [eye_x, height / 2]) }
+  camera_ring = cut(eye_view, depth: 0.1 mm)
+  color camera_ring.floor "#8a9097"
+  sketch pupil_view on body.front { pupil = circle(d: 1.4 mm, center: [eye_x, height / 2]) }
+  camera_eye = cut(pupil_view, depth: 0.3 mm)
+  color camera_eye.floor "#3b4a63"
+  sketch light_view on body.front { light = circle(d: 1.4 mm, center: [eye_x, height / 2 - 9.1 mm]) }
+  camera_light = cut(light_view, depth: 0.1 mm)
+  color camera_light.floor "#c9ced4"
+  sketch mic_view on body.front { mic = circle(d: 1 mm, center: [eye_x, height / 2 - 17 mm]) }
+  microphone = cut(mic_view, depth: 1 mm)
+
+  // The touch button: the Windows logo in the lower border, lying on its side.
   sketch touch_view on body.front {
-    logo = rect(6 mm, 6 mm, center: [0, 9 mm]) - rect(6 mm, 0.6 mm, center: [0, 9 mm]) - rect(0.6 mm, 6 mm, center: [0, 9 mm])
-    camera = circle(d: 3 mm, center: [width / 2 - 8 mm, height / 2])
-    marks = logo + camera
+    one = polygon([[-0.14 mm, 12.25 mm], [-2.72 mm, 12.25 mm], [-3.04 mm, 9.38 mm], [-0.14 mm, 9.38 mm]])
+    two = polygon([[0.14 mm, 9.38 mm], [3.04 mm, 9.38 mm], [2.72 mm, 12.25 mm], [0.14 mm, 12.25 mm]])
+    three = polygon([[-0.14 mm, 9.10 mm], [-3.07 mm, 9.10 mm], [-3.50 mm, 5.25 mm], [-0.14 mm, 5.25 mm]])
+    four = polygon([[0.14 mm, 5.25 mm], [3.50 mm, 5.25 mm], [3.07 mm, 9.10 mm], [0.14 mm, 9.10 mm]])
+    logo = one + two + three + four
   }
   touch_marks = cut(touch_view, depth: 0.1 mm)
-  color touch_marks.floor "#8a9097"
+  color touch_marks.floor "#e6e9ec"
 
-  // Exhaust holes next to the back: along the whole right side, and 87 mm of the top and bottom edges.
+  // The rear camera with its light and microphone.
+  // rough: placed by comparing their spacing with the front ones. They face the wall.
+  sketch rear_view on xz(0) {
+    lens = circle(d: 3.7 mm, center: [width / 2 - 8.5 mm, height / 2])
+    light = circle(d: 0.9 mm, center: [width / 2 - 8.5 mm, height / 2 + 9.1 mm])
+    mic = circle(d: 0.9 mm, center: [width / 2 - 8.5 mm, height / 2 + 17 mm])
+    marks = lens + light + mic
+  }
+  rear_marks = cut(rear_view, both: true, depth: 0.8 mm)
+
+  // Exhaust slots next to the back, 2 mm wide and 2.75 mm apart: along the whole right side, and 87 mm of the top and bottom edges.
   sketch side_vent_view on yz(width / 2 + 1 mm) {
-    holes = repeat(rect(1 mm, 5 mm, center: [-1.3 mm, 0]), at: row(from: [0, 12 mm], to: [0, height - 12 mm], count: 39))
+    holes = repeat(rect(1 mm, 2 mm, center: [-1.3 mm, 0]), at: row(from: [0, 12 mm], to: [0, height - 12 mm], count: 98))
   }
   side_vents = cut(side_vent_view, depth: 4.8 mm)
-  sketch end_vent_view on xy(3.9 mm) { holes = repeat(rect(5 mm, 1 mm, center: [0, -1.3 mm]), at: row(from: [16 mm, 0], to: [93 mm, 0], count: 12)) }
+  sketch end_vent_view on xy(3.9 mm) { holes = repeat(rect(2 mm, 1 mm, center: [0, -1.3 mm]), at: row(from: [11.8 mm, 0], to: [94.3 mm, 0], count: 31)) }
   low_vents = cut(end_vent_view, depth: 6 mm)
-  sketch top_vent_view on xy(height + 1 mm) { holes = repeat(rect(5 mm, 1 mm, center: [0, -1.3 mm]), at: row(from: [16 mm, 0], to: [93 mm, 0], count: 12)) }
+  sketch top_vent_view on xy(height + 1 mm) { holes = repeat(rect(2 mm, 1 mm, center: [0, -1.3 mm]), at: row(from: [11.8 mm, 0], to: [94.3 mm, 0], count: 31)) }
   top_vents = cut(top_vent_view, depth: 4.9 mm)
 
   frame charging_slot = place(origin: [charge_x, port_y, 0], z: [0, 0, -1], x: [1, 0, 0])
