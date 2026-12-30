@@ -78,6 +78,15 @@ part "Surround" {
   lip_corner = extrude(lip_corner_view, tablet.height - 12 mm)
   other_lip_corner = mirror(lip_corner, across: yz)
 
+  // The side walls are thicker beside the tablet, in front of the hooks, so that it has little play.
+  // why: the rest of the wall needs its distance from the wall plate. The slope helps the surround over the tablet's edge.
+  // why: not above the tablet: the lock screws pull the surround down by up to 0.45 mm, and it must not press on the glass.
+  param play = 0.4 mm in 0.2..0.9 mm "Play on each side of the tablet"
+  let liner = side_gap - play
+  sketch side_liner_view on xy(plate.tablet_z + 12 mm) { liner = polygon([[in_x + 0.5 mm, in_y - 0.5 mm], [in_x - liner, in_y - 0.5 mm], [in_x - liner, -10.2 mm], [in_x, -10.2 mm + liner], [in_x + 0.5 mm, -10.2 mm + liner]]) }
+  side_liner = extrude(side_liner_view, tablet.height - 24 mm)
+  other_side_liner = mirror(side_liner, across: yz)
+
   // Air: open notches along the wall, and slots in the upper edge.
   // why: the tablet blows warm air out along its whole right side and the right part of its upper and lower edges.
   sketch side_air_view on yz {
@@ -97,6 +106,16 @@ part "Surround" {
   fingers = extrude(finger_view, side_wall)
   other_fingers = mirror(fingers, across: yz)
   soft_fingers = fillet(edges(fingers + other_fingers, side_air, concave), 1.7 mm)
+  // A rounded ridge on each finger's slope, for the groove in the wall plate's hook. It centers the surround.
+  // It is five narrow flats, within 0.05 mm of the groove's curve, so that a stress test can rest it on them.
+  frame v_foot = place(origin: [plate.v_x, -3 mm, 49.6 mm], z: [0, -1, 1], x: [1, 0, 0])
+  sketch v_view on v_foot { ridge = polygon([[-plate.v_half, 0.3 mm], [-plate.v_half, 0], [-0.657 * plate.v_half, -0.624 * plate.v_h], [-0.229 * plate.v_half, -0.957 * plate.v_h], [0.229 * plate.v_half, -0.957 * plate.v_h], [0.657 * plate.v_half, -0.624 * plate.v_h], [plate.v_half, 0], [plate.v_half, 0.3 mm]]) }
+  one_v = extrude(v_view, 8.2 mm)
+  more_vs = repeat(one_v, count: 8, by: [0, 0, 29 mm])
+  // why: level with the fingers, so that they still pass over the hooks' tips.
+  sketch v_low_view on yz(out_x + 1 mm) { lows = repeat(rect(6.4 mm, 2.4 mm, center: [-3.2 mm, 1.2 mm]), at: plate.hook_zs) }
+  v_lows = cut(v_low_view, depth: side_wall + 1.01 mm)
+  other_vs = mirror(one_v + more_vs + v_lows, across: yz)
 
   // The air slots are 6 mm wide and close to a point toward the wall at 45 degrees, so that nothing has to print as a bridge.
   // why: in PETG and nylon even a 4 mm bridge sagged. Most of the air leaves through the sides.

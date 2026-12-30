@@ -17,7 +17,8 @@ It turns an old Surface Pro 3 into an always-on wall display: a family calendar 
 ## What it is
 
 - **Wall plate** (blue): screwed to the wall, and carries the tablet's weight.
-- **Frame** (gray): goes on 2.6 mm too high, then slides down behind eight hooks on each side and one along the top. Three screws from underneath thread into brass inserts in the frame. Their tips push up against the wall plate, which is meant to hold the frame down in its hooks.
+- **Frame** (gray): goes on 2.6 mm too high, then slides down behind eight hooks on each side and one along the top. Three screws from underneath thread into brass inserts in the frame. Their tips push up against the wall plate, which is meant to hold the frame down in its hooks. Each side hook has a rounded groove and each tooth of the frame a matching ridge, so tightening the screws centers the frame.
+- About 0.5 mm of play on each side of the tablet. The frame and wall plate of versions before December 29, 2026, 6 PM don't fit these: print both.
 - 17.3 mm deep, 213.3 x 312.8 mm.
 - Both speakers are open. Air notches run down the sides, with small slots at the top and bottom.
 - Paperclip holes reach the power button (right side) and volume buttons (top). The headset jack is covered.
@@ -39,7 +40,7 @@ The files in `print/` are Bambu Studio projects for the H2D with a 0.4 mm nozzle
 | File | `surface-pro-3-plate.3mf` | `surface-pro-3-surround.3mf` |
 | Face down | Wall side | Front |
 | Size on the bed | 211.5 x 297.5 mm | 213.3 x 312.8 mm |
-| Sliced (estimate) | 169 g, 5.5 h | 91 g, 3.8 h |
+| Sliced (estimate) | 170 g, 5.6 h | 93 g, 3.9 h |
 
 - 0.2 mm layers, 5 walls, 100% infill
 - 3 mm brim: the most that fits front to back on the H2D's 320 mm deep bed
@@ -68,13 +69,13 @@ These are computer estimates for damp PA6-GF, not measurements. A safety factor 
 
 | Load | Safety factor | Goal | Meets goal |
 |---|---|---|---|
-| Tablet pushing outward at 5x its weight | 3.82 | 3 | Yes |
-| Frame lifted with 150 N (15 kg) | 3.0 | 2 | Yes |
-| Lock screws snug (20, 5 and 20 N) | 2.8 | 2 | Yes |
-| 60 N (6 kg) pull at one spot on the side | 1.12 | 2 | No |
-| 100 N (10 kg) pull at one spot on the bottom | 1.33 | 2 | No |
-| 108 N (11 kg) pushing down, held by the middle wall screws only | 2.06 | 3 | No |
-| 40 N (4 kg) pull on a single hook | 0.83 | 2 | No |
+| Tablet pushing outward at 5x its weight | 8.6 | 3 | Yes |
+| Frame lifted with 150 N (15 kg) | 3.1 | 2 | Yes |
+| Lock screws snug (20, 5 and 20 N) | 3.1 | 2 | Yes |
+| 60 N (6 kg) pull at one spot on the side | 1.33 | 2 | No |
+| 100 N (10 kg) pull at one spot on the bottom | 1.35 | 2 | No |
+| 108 N (11 kg) pushing down, held by the middle wall screws only | 2.23 | 3 | No |
+| 40 N (4 kg) pull on a single hook | 0.85 | 2 | No |
 
 It should hold the 0.8 kg tablet, but it isn't meant to take a hard pull. The wall screws and anchors, the grip of the inserts, heat, and years of load were not checked. Have someone qualified check the design before you use it, and don't hang it where it could fall on someone.
 

@@ -100,19 +100,33 @@ part "Wall plate" {
   // why: the side walls are thin, so they are held every 29 mm.
   let hook_zs = row(from: [0, 48 mm], to: [0, 251 mm], count: 8)
   // why: the hooks start beside the tablet's sloped edge, so they can be deeper than the plate is thick.
+  param hook_deep = 8.4 mm in 7.25..8.5 mm "Depth of the side hooks"
   sketch side_hook_view on yz(hook_x) {
-    one = polygon([[0, -7 mm], [-7.25 mm, -7 mm], [-7.25 mm, 4.3 mm], [-6 mm, 4.3 mm], [-2.7 mm, 1 mm], [0, 1 mm]])
+    one = polygon([[0, -7 mm], [-hook_deep, -7 mm], [-hook_deep, 4.3 mm], [-6 mm, 4.3 mm], [-2.7 mm, 1 mm], [0, 1 mm]])
     hooks = repeat(one, at: hook_zs)
   }
   side_hooks = extrude(side_hook_view, 6.4 mm)
   // Each hook has a solid root beside the surround's wall.
   sketch hook_root_view on yz(hook_x) {
-    roots = repeat(rect(7.25 mm, 11.3 mm, center: [-3.625 mm, -1.35 mm]), at: hook_zs)
+    roots = repeat(rect(hook_deep, 15.0 mm, center: [-hook_deep / 2, 0.5 mm]), at: hook_zs)
   }
   hook_roots = extrude(hook_root_view, half_w - hook_x + 0.1 mm)
-  other_hooks = mirror(side_hooks + hook_roots, across: yz)
+  // A rounded groove down the slope of each hook, for a rounded ridge on the surround's finger.
+  // why: as the lock screws push the surround down, the ridges center it, so it can't sit off to one side. Each one is the same on both sides, so it doesn't spread the surround's thin walls.
+  // why: the groove is in the hooks because it can run out at their tips. In the fingers its end started a crack.
+  // why: a curve, since the corners of a V would start a crack. It gets steeper to the sides, up to 52 degrees, which does the centering.
+  param v_h = 1 mm in 0.6..1 mm "Height of the centering ridges"
+  let v_half = 2.05 mm
+  let v_x = tablet.width / 2 + 3.05 mm
+  frame groove_top = place(origin: [v_x, -7.5 mm, 53.8 mm], z: [0, -1, 1], x: [1, 0, 0])
+  sketch groove_view on groove_top { groove = path([-v_half, 2 mm], line([-v_half, 0]), arc([v_half, 0], through: [0, -v_h]), line([v_half, 2 mm])) }
+  one_groove = cut(groove_view, depth: 6.75 mm)
+  more_grooves = repeat(one_groove, count: 8, by: [0, 0, 29 mm])
+  other_hooks = mirror(side_hooks + hook_roots + one_groove + more_grooves, across: yz)
   soft_ends = fillet(edges(hook_roots + other_hooks + side_hooks, plate.sides, concave), 1.4 mm)
   soft_roots = fillet(edges(hook_roots + other_hooks, plate.front, concave), 2 mm)
+
+  soft_slopes = fillet(edges(side_hooks, hook_roots, concave), 0.4 mm)
 
   // The wire comes out of the wall here, beside the plug. The arc also marks where to drill.
   param wire_x = -67 mm in -68..-66 mm "Wire hole from the middle"
