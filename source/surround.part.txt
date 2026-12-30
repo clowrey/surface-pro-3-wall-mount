@@ -1,6 +1,6 @@
 partdown 3
 // The visible half: one piece round all four sides of the tablet. It slides down behind hooks on the wall plate, and
-// three M3 screws from underneath, turning in brass inserts, push it down and lock it there. It uses the wall plate's axes and prints with its front down.
+// two M3 screws from underneath, near the sides, turning in brass inserts, push it down and lock it there. It uses the wall plate's axes and prints with its front down.
 part "Surround" {
   use tablet = part("tablet.part")
   use plate = part("plate.part")
@@ -69,7 +69,7 @@ part "Surround" {
   sketch corner_view on yz { bevel = polygon([[in_y - 0.5 mm, plate.floor_t - 0.5 mm], [in_y - 0.5 mm, plate.floor_t + 2.2 mm], [in_y, plate.floor_t + 2.2 mm], [in_y + 2.2 mm, plate.floor_t], [in_y + 2.2 mm, plate.floor_t - 0.5 mm]]) }
   corner_bevel = extrude(corner_view, 2 * in_x, both: true)
 
-  // A low rib along the back of the lower wall, right of the middle screw.
+  // A low rib along the back of the lower wall, right of the middle.
   // why: with the front lip it turns the lower wall into a beam. On the left it would hit the plug as the surround goes on.
   // why: its front slopes 45 degrees, so it prints without support.
   sketch rib_view on yz(13 mm) {
@@ -77,7 +77,7 @@ part "Surround" {
   }
   rib = extrude(rib_view, 63 mm)
 
-  // Thick pads for the brass inserts. They run to the front, which also stiffens the chin.
+  // Thick pads for the brass inserts, and one in the middle. They run to the front, which stiffens the chin.
   sketch pad_view on xy(plate.floor_t - 0.5 mm) {
     side_pads = repeat(rect(20 mm, back_y - in_y + 0.1 mm, center: [0, (back_y + in_y) / 2 - 0.25 mm]), at: [[-plate.block_x, 0], [plate.block_x, 0]])
     middle_pad = rect(16 mm, back_y - in_y + 0.1 mm, center: [plate.middle_x, (back_y + in_y) / 2 - 0.25 mm])
@@ -99,14 +99,14 @@ part "Surround" {
   side_liner = extrude(side_liner_view, tablet.height - 24 mm)
   other_side_liner = mirror(side_liner, across: yz)
 
-  // Air: open notches along the wall, and slots in the upper edge.
+  // Air: open notches along the wall, one for each hook, and slots in the upper edge.
   // why: the tablet blows warm air out along its whole right side and the right part of its upper and lower edges.
   sketch side_air_view on yz {
-    air = repeat(rect(13 mm, 19.6 mm, center: [-2.6 mm, -2.2 mm], corner: 4 mm), at: row(from: [0, 19 mm], to: [0, 251 mm], count: 9))
+    air = repeat(rect(13 mm, 19.6 mm, center: [-2.6 mm, -2.2 mm], corner: 4 mm), at: plate.hook_zs)
   }
   side_air = cut(side_air_view)
 
-  // A finger at the top of each notch but the lowest slides down behind a hook of the wall plate. Its locking face is one
+  // A finger at the top of each notch slides down behind a hook of the wall plate. Its locking face is one
   // flat 45 degree slope across the whole side wall, so it prints without support.
   // why: a pull toward the room pushes the surround upward, against the lock screws, and doesn't spread its thin walls.
   // why: the screws push the surround down by up to 0.45 mm, which first moves it back to the wall and then closes the
@@ -206,16 +206,17 @@ part "Surround" {
   sketch plug_front on xz(0.8 mm - in_y) { clear = rect(62 mm, 8 mm, center: [tablet.charge_x, plate.tablet_z - 4 mm], corner: 1.5 mm) }
   plug_clearance = cut(plug_front, depth: 4 mm)
 
-  // Bores from underneath for three M3 x 12 screws: a recess for the head, a cone and a rim, then a seat for a brass insert.
+  // Bores from underneath for two M3 x 12 screws: a recess for the head, a cone and a rim, then a seat for a brass insert.
   // why: brass inserts here, and screws with no caps, since they only show from below.
-  screw_holes = hole(body.side(outside.bottom), at: plate.lock_points, d: 3.4 mm, depth: 12 mm)
+  // why: the user tried a print: in the middle, the lower wall bends too much for a screw. Near the sides, the walls hold it.
+  screw_holes = hole(body.side(outside.bottom), at: [[-plate.block_x, -7 mm, 0], [plate.block_x, -7 mm, 0]], d: 3.4 mm, depth: 12 mm)
   // why: the inserts go in from above, so the screws push them down onto the rims and not out of their holes.
-  let mx = plate.middle_x
+  let mx = plate.block_x
   sketch bore_view on xz(7 mm) {
     half = polygon([[mx, -1 mm], [mx + 3.5 mm, -1 mm], [mx + 3.5 mm, plate.rim_low - 1.8 mm], [mx + 1.7 mm, plate.rim_low], [mx + 1.7 mm, plate.insert_low], [mx + 2.25 mm, plate.insert_low], [mx + 2.25 mm, plate.pad_top - 0.4 mm], [mx + 2.65 mm, plate.pad_top], [mx + 2.65 mm, plate.pad_top + 1 mm], [mx, plate.pad_top + 1 mm]])
   }
   bores = cut(bore_view, axis: y, at: mx)
-  more_bores = repeat(bores, at: [[mx, -7 mm, 0], [-plate.block_x, -7 mm, 0], [plate.block_x, -7 mm, 0]])
+  more_bores = repeat(bores, at: [[mx, -7 mm, 0], [-mx, -7 mm, 0]])
 
   frame print_bed = place(origin: [0, front_y, 100 mm], z: [0, -1, 0], x: [1, 0, 0])
   frame hook_axis = place(origin: [0, 0, plate.top_z], z: [0, 0, 1], x: [1, 0, 0])

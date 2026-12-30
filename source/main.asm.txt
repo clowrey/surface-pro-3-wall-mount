@@ -11,8 +11,8 @@ assembly "Surface Pro 3 wall mount" {
   use volume_button = part("button.part", volume_side: 1, copies: push_buttons)
   use volume_button_two = part("button.part", volume_side: 1, copies: push_buttons)
   use screws = part("screw.part", copies: 9)
-  use locks = part("lock_screw.part", copies: 3)
-  use inserts = part("insert.part", copies: 3)
+  use locks = part("lock_screw.part", copies: 2)
+  use inserts = part("insert.part", copies: 2)
   joint stands = fixed(plate.seat, tablet.seat, same_way: true)
   joint plugged = fixed(tablet.charging_slot, plug.seat, same_way: true)
   joint screwed = fixed(plate.heads, screws.head, same_way: true)
@@ -24,7 +24,6 @@ assembly "Surface Pro 3 wall mount" {
   joint volume_rests_two = fixed(surround.volume_seat_two, volume_button_two.seat, same_way: true)
   // The lock screws come out before the surround can slide up.
   joint unscrew = prismatic(surround.heads[0], locks[0].head, same_way: true, offset_a: place(origin: [0, 0, -1.5 mm], z: [0, 0, 1]), limit: 0..14 mm, at: 0 mm)
-  joint unscrew_middle = prismatic(surround.heads[1], locks[1].head, same_way: true, offset_a: place(origin: [0, 0, -1.5 mm], z: [0, 0, 1]), follows: unscrew, ratio: 1)
-  joint unscrew_right = prismatic(surround.heads[2], locks[2].head, same_way: true, offset_a: place(origin: [0, 0, -1.5 mm], z: [0, 0, 1]), follows: unscrew, ratio: 1)
+  joint unscrew_right = prismatic(surround.heads[1], locks[1].head, same_way: true, offset_a: place(origin: [0, 0, -1.5 mm], z: [0, 0, 1]), follows: unscrew, ratio: 1)
   fit threads = threaded(locks, inserts)
 }
