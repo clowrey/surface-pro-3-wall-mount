@@ -14,6 +14,8 @@ It turns an old Surface Pro 3 into an always-on wall display: a family calendar 
 |---|---|
 | ![Close-up of the slim frame and its hooks](docs/side.jpg) | ![Exploded view: frame, tablet, wall plate, inserts and screws](docs/exploded.jpg) |
 
+**Is the wire hole above the tablet instead?** [plug-on-top/](plug-on-top/README.md) is the same mount turned over, with its lock screws in the top edge.
+
 ## What it is
 
 - **Wall plate** (blue): screwed to the wall, and carries the tablet's weight.

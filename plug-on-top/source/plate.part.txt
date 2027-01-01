@@ -1,0 +1,147 @@
+partdown 3
+// The hidden half: it is screwed to the wall, and the frame with the tablet in it hangs on its hooks. The wall is the plane
+// Y = 0 and the front is -Y. Z = 0 is the lower edge of the surround. It prints flat, with its wall side down.
+part "Wall plate" {
+  use tablet = part("tablet.part")
+  // The strength is the maker's dry figure across the layers, its weakest direction, and the stiffness is about that of damp nylon.
+  material "PA6-GF" (density: 1350 kg/m3, modulus: 2000 MPa, yield: 27 MPa)
+  color "#8d9296"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 5, infill: 100), material "PETG"
+
+  // why: the side hooks reach forward beside the tablet, so the plate itself can be this thin.
+  param thick = 4.5 mm in 4..6 mm "Thickness"
+  // why: the plug stands out 5 mm, and its blade needs 4 mm more to go in or out.
+  param chin_room = 9.5 mm in 9..13 mm "Room for the plug above the tablet"
+  param screw_d = 4.5 mm in 4..5.5 mm "Wall screw holes"
+  // why: thick enough that the notches for the lower teeth don't go through it.
+  param floor_t = 4 mm in 4..5 mm "Lower wall of the surround"
+  param low_gap = 1 mm in 0.6..2 mm "Gap under the tablet"
+
+  // The surround goes on this much too high, and then slides down behind the hooks.
+  let travel = 2.6 mm
+
+  // The tablet's lower and upper edge, and its back.
+  let tablet_z = floor_t + low_gap
+  let tablet_top = tablet_z + tablet.height
+  let tablet_y = -(thick + 0.4 mm)
+  // The inner face of the surround's upper wall, and the upper edge of this plate just below it.
+  let in_top = tablet_top + chin_room
+  let top_z = in_top - 0.5 mm
+  // why: the lower wall of the surround must pass under this edge while the surround is still too high. This leaves over 1 mm to spare, because it is hung by hand with the tablet in it.
+  let low_z = floor_t + travel + 1.7 mm
+  // why: the edge reaches past the tablet, close to the surround's wall, so that the hooks stick out less.
+  let half_w = tablet.width / 2 + 0.45 mm
+  let hook_x = tablet.width / 2 - 1.3 mm
+  let band = 14 mm
+
+  // A flat frame with a middle column for a stud, and braces to the corners. The open windows leave air behind it.
+  let bar_z = tablet_z + 156.5 mm
+  let win_low = low_z + band
+  let win_top = tablet_top - 20 mm
+  sketch plan on xz {
+    outside = rect(2 * half_w, top_z - low_z, center: [0, (top_z + low_z) / 2], corner: 6 mm)
+    windows = rect(2 * (half_w - band), win_top - win_low, center: [0, (win_top + win_low) / 2])
+    column = rect(26 mm, win_top - win_low + 8 mm, center: [0, (win_top + win_low) / 2])
+    brace = stroke([[92 mm, low_z + 12 mm], [0, low_z + 122 mm]], width: 13 mm)
+    // why: the lock screws pull on the upper corners, so these are wider.
+    high_brace = stroke([[92 mm, tablet_top - 12 mm], [0, tablet_top - 122 mm]], width: 15 mm)
+    // why: without this bar and the middle row of screws, the long sides bow off the wall when the surround is pulled.
+    bar = stroke([[-92 mm, bar_z], [92 mm, bar_z]], width: 14 mm)
+    ring = round(outside - windows + column + bar + brace + mirror(brace, across: y) + high_brace + mirror(high_brace, across: y), 3.4 mm)
+  }
+  plate = extrude(plan, thick)
+
+  // The upper edge is undercut along its whole length, so that the surround hooks over it.
+  // why: this slope and those of the side hooks lean 45 degrees, so they print without support.
+  let hook_y = thick - 1 mm
+  sketch hook_side on yz {
+    undercut = polygon([[1 mm, top_z + 1 mm], [-hook_y, top_z + 1 mm], [-hook_y, top_z], [0, top_z - hook_y], [1 mm, top_z - hook_y - 1 mm]])
+  }
+  undercut = cut(hook_side)
+
+  // Nine hooks on each side reach into the surround's air notches.
+  // why: the side walls are thin, so they are held every 29 mm. The power button sits between the lowest two.
+  let hook_low = 19 mm
+  let hook_first = 60 mm
+  let hook_zs = [[0, hook_low], [0, hook_first], [0, hook_first + 29 mm], [0, hook_first + 58 mm], [0, hook_first + 87 mm], [0, hook_first + 116 mm], [0, hook_first + 145 mm], [0, hook_first + 174 mm], [0, hook_first + 203 mm]]
+  // why: the hooks start beside the tablet's sloped edge, so they can be deeper than the plate is thick.
+  param hook_deep = 8.4 mm in 7.25..8.5 mm "Depth of the side hooks"
+  sketch side_hook_view on yz(hook_x) {
+    one = polygon([[0, -7 mm], [-hook_deep, -7 mm], [-hook_deep, 4.3 mm], [-6 mm, 4.3 mm], [-2.7 mm, 1 mm], [0, 1 mm]])
+    hooks = repeat(one, at: hook_zs)
+  }
+  // why: level with the outside of the surround, so that a flat strip is left beside the groove instead of a sharp edge.
+  let hook_end = tablet.width / 2 + 6 mm
+  side_hooks = extrude(side_hook_view, hook_end - hook_x)
+  // Each hook has a solid root beside the surround's wall.
+  sketch hook_root_view on yz(hook_x) {
+    roots = repeat(rect(hook_deep, 15.0 mm, center: [-hook_deep / 2, 0.5 mm]), at: hook_zs)
+  }
+  hook_roots = extrude(hook_root_view, half_w - hook_x + 0.1 mm)
+  // A rounded groove down the slope of each hook, for a rounded ridge on the surround's finger.
+  // why: as the lock screws pull the surround down, the ridges center it, so it can't sit off to one side. Each one is the same on both sides, so it doesn't spread the surround's thin walls.
+  // why: the groove is in the hooks because it can run out at their tips. In the fingers its end started a crack.
+  // why: a curve, since the corners of a V would start a crack. It gets steeper to the sides, up to 52 degrees, which does the centering.
+  param v_h = 1 mm in 0.6..1 mm "Height of the centering ridges"
+  let v_half = 2.05 mm
+  let v_x = tablet.width / 2 + 3.05 mm
+  frame groove_top = place(origin: [v_x, -7.5 mm, hook_first + 5.8 mm], z: [0, -1, 1], x: [1, 0, 0])
+  sketch groove_view on groove_top { groove = path([-v_half, 2 mm], line([-v_half, 0]), arc([v_half, 0], through: [0, -v_h]), line([v_half, 2 mm])) }
+  one_groove = cut(groove_view, depth: 6.75 mm)
+  more_grooves = repeat(one_groove, count: 8, by: [0, 0, 29 mm])
+  low_groove = repeat(one_groove, count: 2, by: [0, 0, hook_low - hook_first])
+  other_hooks = mirror(side_hooks + hook_roots + one_groove + more_grooves + low_groove, across: yz)
+  soft_ends = fillet(edges(hook_roots + other_hooks + side_hooks, plate.sides, concave), 1.4 mm)
+  soft_roots = fillet(edges(hook_roots + other_hooks, plate.front, concave), 2 mm)
+
+  soft_slopes = fillet(edges(side_hooks, hook_roots, concave), 0.4 mm)
+
+  // Four teeth along the lower edge, on necks that reach down into the lower wall of the surround. They are wide in front and
+  // narrow at the back, so they are meant to keep that wall from being pulled toward the room.
+  // why: without them nothing holds the middle of the lower edge.
+  // why: they are only 1.8 mm high. While the surround is too high its lower wall passes above them, and only the necks stand in it.
+  let low_teeth = [[-83 mm, 0], [-15 mm, 0], [34 mm, 0], [83 mm, 0]]
+  let low_foot = 0.2 mm
+  let low_tooth_h = 1.8 mm
+  sketch low_tooth_view on xy(low_foot) {
+    neck = rect(7 mm, 8 mm, center: [0, 0])
+    wide = polygon([[-3.5 mm, -1 mm], [-7 mm, -4.5 mm], [-7 mm, -8.3 mm], [7 mm, -8.3 mm], [7 mm, -4.5 mm], [3.5 mm, -1 mm]])
+    one = round(neck + wide, 0.8 mm) - rect(20 mm, 10 mm, center: [0, 5 mm])
+    teeth = repeat(one, at: low_teeth)
+  }
+  low_teeth_down = extrude(low_tooth_view, low_tooth_h)
+  sketch low_neck_view on xy(low_foot) { necks = repeat(rect(7 mm, thick, center: [0, -thick / 2]), at: low_teeth) }
+  low_necks = extrude(low_neck_view, 13 mm)
+  soft_necks = fillet(edges(low_necks, plate.sides, concave), 1 mm)
+
+  // Two blocks above the tablet for the lock screws, each with a brass insert pressed in from above.
+  // why: near the sides, where the surround's walls are stiff.
+  // why: they stay 2.6 mm above the tablet, so that it passes below them while the surround is still too high.
+  let lock_x = tablet.width / 2 - 9.4 mm
+  let lock_y = -4.6 mm
+  let lock_top = top_z
+  let lock_low = tablet_top + 2.6 mm
+  sketch lock_block_view on xy(lock_low) { blocks = repeat(rect(13 mm, 9.4 mm, center: [0, -4.7 mm]), at: [[-lock_x, 0], [lock_x, 0]]) }
+  lock_blocks = extrude(lock_block_view, lock_top - lock_low)
+  soft_blocks = fillet(edges(lock_blocks, plate.front, concave), 1.2 mm)
+  lock_inserts = hole(lock_blocks.end, at: [[-lock_x, lock_y, 0], [lock_x, lock_y, 0]], d: 4.5 mm, depth: 6.2 mm)
+  lock_tips = hole(lock_blocks.end, at: [[-lock_x, lock_y, 0], [lock_x, lock_y, 0]], d: 3.5 mm, depth: 12 mm)
+
+  // The wire comes out of the wall here, beside the plug. The notch also marks where to drill.
+  param wire_x = 67 mm in 66..68 mm "Wire hole from the middle"
+  let wire_z = tablet_top + 2.5 mm
+  sketch wire_view on xz { opening = slot(from: [wire_x, wire_z], to: [wire_x, top_z + 20 mm], width: 16 mm) }
+  wire_opening = cut(wire_view)
+
+  // Nine wall screws in three rows, with their heads level with the plate. The middle three can go in a stud.
+  let points = [[-94 mm, low_z + 31 mm], [94 mm, low_z + 31 mm], [-94 mm, tablet_top - 14 mm], [94 mm, tablet_top - 14 mm], [0, low_z + 45 mm], [0, tablet_top - 26 mm], [-94 mm, bar_z], [0, bar_z], [94 mm, bar_z]]
+  screw_holes = hole(plate.front, at: points, d: screw_d, countersink_d: 9 mm)
+
+  frame print_bed = place(origin: [0, 0, 100 mm], z: [0, 1, 0], x: [1, 0, 0])
+  frame hook = place(origin: [0, 0, top_z], z: [0, 0, 1], x: [1, 0, 0])
+  frame heads = axis(screw_holes, at: plate.front)
+  frame lock_seat = place(origin: [-lock_x, lock_y, lock_top - 0.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame lock_seat_two = place(origin: [lock_x, lock_y, lock_top - 0.2 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,44 @@
+partdown 3
+// A push button for the surround: it rests on the tablet's own button and sticks out of the frame a little. Its foot is at Z = 0.
+part "Push button" {
+  use tablet = part("tablet.part")
+  use plate = part("plate.part")
+  use surround = part("surround.part")
+  material "PA6-GF" (density: 1350 kg/m3, modulus: 2000 MPa, yield: 27 MPa)
+  color "#c9c5bb"
+  made by print(walls: 5, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  or made by print(walls: 5, infill: 100), material "PETG"
+
+  param volume_side: count = 0 in 0..1 "For the power (0) or the volume (1) button"
+  param out = 1.2 mm in 0.6..2.5 mm "Sticks out of the frame"
+  param play = 0.25 mm in 0.15..0.4 mm "Play on each side in the opening"
+  // rough: how far the tablet's buttons stand out is read from a small photo. If a button rattles or stays pressed, change this.
+  param longer = 0 mm in -0.6..0.6 mm "Longer or shorter foot to tip"
+  let length = [surround.out_x - tablet.width / 2, plate.tablet_z][volume_side] - tablet.button_out + out + longer
+  let foot_t = [1.7 mm, 1.4 mm][volume_side]
+
+  // The foot: longer than the opening, so that the button stays in the frame.
+  sketch foot_view on xy { foot = rect(12 mm, 6.2 mm, corner: 1 mm) }
+  foot = extrude(foot_view, foot_t)
+
+  // The stem fills the diamond opening.
+  let half = 4 mm - 1.4142 * play
+  sketch stem_view on xy { diamond = polygon([[-half, 0], [0, -half], [half, 0], [0, half]], corner: 0.6 mm) }
+  stem = extrude(stem_view, length)
+  soft_tip = fillet(edges(stem.end, stem.sides), 0.3 mm)
+
+  // Two tiny ridges just outside the frame click through the opening and keep the button from dropping inward while the frame is off.
+  // why: 0.55 mm above the frame, so that they leave room for the press.
+  param ridge = 0.35 mm in 0.25..0.5 mm "Ridges that hold it in"
+  sketch ridge_view on xy(length - out + 0.55 mm) { bar = rect(2 * (half / 1.4142 + ridge), 2.4 mm, turn: 45 deg) }
+  ridges = extrude(ridge_view, 0.35 mm, draft: 44 deg)
+
+  // The sides of the foot slope 45 degrees up from a narrow strip.
+  // why: only the strip touches the tablet's button, and it prints foot down without support.
+  sketch keel_view on yz { keel = polygon([[-1.4 mm, 0], [1.4 mm, 0], [1.4 mm + length + 1 mm, length + 1 mm], [-2.4 mm - length, length + 1 mm]]) }
+  keel = cut(keel_view, outside: true)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
